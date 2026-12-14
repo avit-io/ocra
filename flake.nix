@@ -27,13 +27,19 @@
     in
     {
       # The Emacs package, for any Emacs's package set: (require 'ocra-theme), (require 'ocra-lisp).
-      # The palette goes beside the code, where ocra.el looks for it.
+      # The data go beside the code, where ocra.el reads them when it loads; they are installed with
+      # the code, not after it, because with native compilation the builder compiles every .el in
+      # its own postInstall, before ours, and loading ocra.el there already reads ocra.eld.
       lib.emacsPackage = epkgs: epkgs.trivialBuild {
         pname = "ocra";
         version = "0.1.0";
         src = ./lisp;
-        postInstall = ''
-          cp ocra.eld ocra-forma.eld ocra-componenti.css $out/share/emacs/site-lisp/
+        installPhase = ''
+          runHook preInstall
+          LISPDIR=$out/share/emacs/site-lisp
+          install -d $LISPDIR
+          install -m 644 *.el *.elc ocra.eld ocra-forma.eld ocra-componenti.css $LISPDIR
+          runHook postInstall
         '';
       };
 
