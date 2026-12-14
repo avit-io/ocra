@@ -29,8 +29,8 @@ rapporto di contrasto che mostra è calcolato dai dati mentre si costruisce.
 | `lisp/ocra-forma.eld` | la forma: famiglie, scala tipografica, spazio, raggi, bordi, elevazione, movimento, misure |
 | `lisp/ocra-componenti.css` | i componenti: pulsanti, campi, schede, codice, esiti, navigazione, tabelle, badge e chip, dialoghi. Legge solo token |
 | `lisp/ocra.el` | legge i dati e scrive le uscite: `css`, `tailwind`, `tokens`, `nvim`, `tmux`, `ghostty`, `wezterm`, `osc`, `claude` |
-| `lisp/ocra-theme.el` | i due temi di Emacs, `ocra` e `ocra-scura`: una tabella faccia → ruolo |
-| `lisp/ocra-lisp.el` | i ruoli nei modi Lisp classici, che da soli non li conoscono |
+| `lisp/ocra-theme.el` | i due temi di Emacs, `ocra` e `ocra-scura`: una tabella faccia → ruolo, Agda compreso |
+| `lisp/ocra-lisp.el` | i ruoli nei modi Lisp classici, che da soli non li conoscono: Emacs Lisp, e Racket con `#lang sicp` e i linguaggi di HtDP |
 | `sito/*.org`, `tools/sito.el` | il sito: le pagine in Org, e l'esportazione che vi calcola campioni, tabelle e contrasti |
 | `test/` | il contrasto, la griglia, i componenti senza colori scritti, i token, i temi, i ruoli Lisp, il sito costruito e riletto |
 

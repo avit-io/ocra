@@ -104,9 +104,14 @@ nil is nothing, and a list of nodes is each of them."
 
 (defconst ocra-sito-modes
   '(("emacs-lisp" emacs-lisp-mode t) ("elisp" emacs-lisp-mode t) ("lisp-data" lisp-data-mode t)
+    ("racket" racket-mode t) ("scheme" scheme-mode t)
     ("css" css-mode nil) ("html" mhtml-mode nil) ("sh" sh-mode nil) ("shell" sh-mode nil)
     ("js" js-mode nil) ("json" js-json-mode nil) ("toml" conf-toml-mode nil))
-  "Language of a block → (MODE LISP-ROLES?).  Others are shown as ink.")
+  "Language of a block → (MODE LISP-ROLES?).  Others are shown as ink.
+racket-mode is not in Emacs: the site's build has it (flake.nix); without
+it, a Racket block is shown as ink.")
+
+(require 'racket-mode nil t)
 
 (defun ocra-sito--face-row (face)
   "The row of `ocra-theme-faces' that colours FACE, following :inherit."
@@ -135,7 +140,7 @@ nil is nothing, and a list of nodes is each of them."
 (defun ocra-sito-fontify (code lang)
   "CODE in LANG as HTML: spans styled by the faces Emacs gives it."
   (let ((mode (assoc lang ocra-sito-modes)))
-    (if (not mode)
+    (if (not (and mode (fboundp (nth 1 mode))))
         (ocra-sito-esc code)
       (with-temp-buffer
         (insert code)
@@ -514,6 +519,12 @@ nil is nothing, and a list of nodes is each of them."
                                                              ";"))
                                                  "Abc")))))
                       ocra-theme-faces)))))
+
+(defun ocra-sito-show-facce-di (prefix)
+  "The rows of the Emacs table whose face begins with PREFIX, and their role."
+  (let ((ocra-theme-faces (seq-filter (lambda (row) (string-prefix-p prefix (symbol-name (car row))))
+                                      ocra-theme-faces)))
+    (ocra-sito-show-facce-emacs)))
 
 (defun ocra-sito-show-gruppi-nvim ()
   "Every highlight group of Neovim's colorscheme."

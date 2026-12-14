@@ -1,5 +1,5 @@
 #+TITLE: Neovim
-#+SUBTITLE: Un colorscheme solo, colors/ocra.lua: Ocra Scura con background=dark, Ocra con light. Treesitter e il language server colorano per ruolo.
+#+SUBTITLE: Un colorscheme solo, colors/ocra.lua: Ocra Scura quando background è dark, Ocra quando è light. Treesitter e il language server colorano per ruolo.
 
 * Usarlo
 

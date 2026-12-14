@@ -242,4 +242,100 @@ Blank pieces are left out."
     (goto-char 2)
     (should-not (get-text-property (point) 'face))))
 
+;;;; Racket, SICP, How to Design Programs: with the real racket-mode, when it is there
+
+(defun ocra-test--racket-faces (code)
+  "The pieces of CODE in racket-mode with `ocra-lisp-mode', and their faces."
+  (with-temp-buffer
+    (insert code)
+    (let ((inhibit-message t)) (racket-mode))
+    (ocra-lisp-mode 1)
+    (font-lock-ensure)
+    (let ((p (point-min)) out)
+      (while (< p (point-max))
+        (let* ((n (next-single-property-change p 'face nil (point-max)))
+               (text (string-trim (buffer-substring-no-properties p n))))
+          (unless (string-empty-p text)
+            (push (cons text (get-text-property p 'face)) out))
+          (setq p n)))
+      (nreverse out))))
+
+(defun ocra-test--racket-face-of (text code &optional nth)
+  "The face of the NTH (0-based) piece TEXT of CODE."
+  (cdr (nth (or nth 0) (seq-filter (lambda (c) (equal (car c) text)) (ocra-test--racket-faces code)))))
+
+(ert-deftest ocra-racket-builtins-by-position ()
+  "A procedure of racket/base is applied at the head of a list, a variable elsewhere."
+  (skip-unless (require 'racket-mode nil t))
+  (let ((code "#lang racket/base\n(define (f exp) (+ exp (map add1 (list exp))))"))
+    (should (eq (ocra-test--racket-face-of "+" code) 'font-lock-function-call-face))
+    (should (eq (ocra-test--racket-face-of "map" code) 'font-lock-function-call-face))
+    (should (null (ocra-test--racket-face-of "add1" code)))
+    ;; `exp' is racket/base's exponential, here a parameter: a variable
+    (should (null (ocra-test--racket-face-of "exp" code 1)))
+    (should (eq (ocra-test--racket-face-of "define" code) 'font-lock-keyword-face))))
+
+(ert-deftest ocra-racket-sicp ()
+  "SICP's evaluator: apply and eval are applied; cons-stream is a form; true a value."
+  (skip-unless (require 'racket-mode nil t))
+  (let ((code "#lang sicp\n(define (ev e) (apply (eval (car e) env) (cdr e)))\n(cons-stream 1 (f true))"))
+    (should (eq (ocra-test--racket-face-of "apply" code) 'font-lock-function-call-face))
+    (should (eq (ocra-test--racket-face-of "eval" code) 'font-lock-function-call-face))
+    (should (eq (ocra-test--racket-face-of "cons-stream" code) 'font-lock-keyword-face))
+    (should (eq (ocra-test--racket-face-of "true" code) 'font-lock-constant-face))))
+
+(ert-deftest ocra-racket-htdp ()
+  "HtDP: the testing forms and big-bang are structure, its clauses named like keywords."
+  (skip-unless (require 'racket-mode nil t))
+  (let ((code "#lang htdp/bsl\n(check-expect (f2c 32) 0)\n(define (render t) (circle t \"solid\" \"red\"))\n(big-bang 0 [on-tick add1] [to-draw render])\n(local ((define x 1)) x)"))
+    (should (eq (ocra-test--racket-face-of "check-expect" code) 'font-lock-keyword-face))
+    (should (eq (ocra-test--racket-face-of "f2c" code) 'font-lock-function-call-face))
+    (should (eq (ocra-test--racket-face-of "big-bang" code) 'font-lock-keyword-face))
+    (should (eq (ocra-test--racket-face-of "on-tick" code) 'ocra-lisp-clause-face))
+    (should (eq (ocra-test--racket-face-of "to-draw" code) 'ocra-lisp-clause-face))
+    (should (eq (ocra-test--racket-face-of "local" code) 'font-lock-keyword-face))
+    ;; t is a variable in Racket, not Emacs Lisp's t
+    (should (null (ocra-test--racket-face-of "t" code)))
+    (should (null (ocra-test--racket-face-of "t" code 1)))))
+
+(ert-deftest ocra-racket-parameters-are-not-calls ()
+  (skip-unless (require 'racket-mode nil t))
+  (let ((code "#lang racket\n(lambda (list) (λ (x y) x))"))
+    (should (null (ocra-test--racket-face-of "list" code)))
+    (should (null (ocra-test--racket-face-of "x" code)))))
+
+(ert-deftest ocra-lisp-parameters-are-not-calls ()
+  ;; in Emacs Lisp too: a parameter called like a function is a parameter
+  (should (null (ocra-test--face-of "list" "(lambda (list) list)")))
+  (should (null (ocra-test--face-of "car" "(defun f (car) car)"))))
+
+;;;; Agda
+
+(defconst ocra-test--agda-faces
+  '(keyword string number symbol primitive-type bound-variable generalizable-variable
+    inductive-constructor coinductive-constructor datatype field function module postulate
+    pragma primitive macro record dotted operator error error-warning unsolved-meta
+    unsolved-constraint termination-problem positivity-problem deadcode
+    shadowing-in-telescope coverage-problem catchall-clause cosmetic-problem
+    confluence-problem instance-problem missing-definition typechecks)
+  "The faces agda2-highlight.el defines (Agda 2.8, December 2026), without prefix and -face.")
+
+(ert-deftest ocra-theme-agda-every-face ()
+  "Every face of Agda has its row: none keeps Agda's own colours."
+  (dolist (f ocra-test--agda-faces)
+    (let ((face (intern (format "agda2-highlight-%s-face" f))))
+      (should (equal (list face t) (list face (and (assq face ocra-theme-faces) t)))))))
+
+(ert-deftest ocra-theme-agda-reads ()
+  "Where an Agda face gives a ground, what stands on it reads: its own text,
+or, with no text of its own, every role of code."
+  (dolist (theme '(light dark))
+    (dolist (row ocra-theme-faces)
+      (when (and (string-prefix-p "agda2-" (symbol-name (car row))) (nth 2 row))
+        (let ((ground (ocra-color (nth 2 row) theme)))
+          (dolist (text (if (nth 1 row) (list (nth 1 row))
+                          '(ink syn-keyword syn-apply syn-value syn-type syn-special syn-member syn-paren)))
+            (ocra-test--reads (ocra-color text theme) ground
+                              (format "%s on %s (%s)" text (car row) theme))))))))
+
 ;;; ocra-test.el ends here

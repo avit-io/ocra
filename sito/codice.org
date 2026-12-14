@@ -39,9 +39,85 @@ modo e mai sopra. I modi tree-sitter i ruoli li sanno già, ma li dicono solo a
 
 #+begin_src emacs-lisp
 (require 'ocra-lisp)
-(ocra-lisp-setup)                     ; Emacs Lisp, Scheme, Racket
+(ocra-lisp-setup)                     ; Emacs Lisp, Scheme, Racket (racket-mode)
 (setq treesit-font-lock-level 4)      ; Go, Haskell, Nix, Gleam: chiamate e parentesi
 #+end_src
+
+* Racket, SICP, How to Design Programs
+
+In Racket i ruoli contano più che altrove: SICP è costruito intorno a =eval= e =apply=, e il
+primo capitolo di HtDP insegna a distinguere una definizione, un'applicazione e un valore. Ma
+racket-mode colora per elenco, non per ruolo: ogni nome di =racket/base= che non è una forma ha
+la faccia /builtin/, che Ocra veste da struttura, e =apply= è tra le sue parole chiave.
+=ocra-lisp-mode= ricolora per ruolo:
+
+- un nome di =racket/base= in testa a una lista si applica (blu); altrove è una variabile
+  (inchiostro), come il parametro =exp= dell'=eval= di SICP, che porta il nome di una procedura;
+- =apply= ed =eval= sono procedure, non forme;
+- =true=, =false=, =empty=, =null= sono valori;
+- le forme dei linguaggi didattici che racket-mode non conosce sono struttura: =cons-stream= di
+  =#lang sicp=, =check-expect=, =check-within=, =big-bang=, =local= di =#lang htdp/bsl= e
+  seguenti;
+- le clausole di =big-bang= (=on-tick=, =to-draw= e le altre) hanno il colore degli argomenti per parola
+  chiave, perché lo sono;
+- i parametri di una =lambda= non sono una chiamata, e =t= è una variabile, non il =t= di Emacs
+  Lisp.
+
+Questi due blocchi li colora racket-mode, con =ocra-lisp-mode=, mentre il sito si costruisce.
+
+#+begin_src racket
+#lang sicp
+(define (eval exp env)
+  (cond ((self-evaluating? exp) exp)
+        ((variable? exp) (lookup-variable-value exp env))
+        ((application? exp)
+         (apply (eval (operator exp) env)
+                (list-of-values (operands exp) env)))
+        (else (error "Unknown expression type -- EVAL" exp))))
+
+(define (integers-starting-from n)
+  (cons-stream n (integers-starting-from (+ n 1))))
+#+end_src
+
+#+begin_src racket
+#lang htdp/bsl
+(require 2htdp/image)
+(require 2htdp/universe)
+
+; Number -> Number
+; converte gradi Fahrenheit in Celsius
+(check-expect (f2c 32) 0)
+(define (f2c f)
+  (* 5/9 (- f 32)))
+
+(define (render t)
+  (place-image (circle 10 "solid" "red") 50 t (empty-scene 100 100)))
+
+(big-bang 0
+  [on-tick add1]
+  [to-draw render]
+  [stop-when (lambda (t) (> t 100))])
+#+end_src
+
+Vale per =racket-mode=, il modo classico. =racket-hash-lang-mode= colora con i token del lexer del
+=#lang=, come DrRacket, che non distinguono una forma da una chiamata; ciò che può aggiungere
+(=racket-xp-add-binding-faces=) dice da dove viene un nome, non che cosa ne fa il valutatore. Per
+i ruoli di Ocra i file =.rkt= stanno in =racket-mode=.
+
+* Agda
+
+In Agda la colorazione la manda il type checker: ogni nome ha il suo ruolo con certezza, senza
+indovinarlo dalla posizione. Ocra dà un ruolo a ogni faccia di =agda2-mode=, che altrimenti
+porterebbe i colori suoi (arancio, viola, blu medio, verde) sul fondo di Ocra. Una funzione si
+applica; un costruttore fa un valore, come un dato quotato; tipi di dati, record e moduli sono
+tipi; un postulato è il caso a parte. I problemi sono ondine, come in Flymake: =cinabro= per gli
+errori, =syn-special= per terminazione, copertura e positività. Una metavariabile non risolta è
+inchiostro su ocra, dove Agda mette il giallo.
+
+#+OCRA: facce-di "agda2-"
+
+Vale con =agda2-highlight-face-groups= al suo valore di partenza, =nil=: con =default-faces= Agda
+ricopia sopra il tema le facce di font-lock, con altri ruoli.
 
 * In un terminale che ha solo sedici colori
 

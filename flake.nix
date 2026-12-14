@@ -16,9 +16,13 @@
         fileset = nixpkgs.lib.fileset.unions [ ./lisp ./test ./sito ./tools ./Makefile ];
       };
 
+      # The Emacs that tests and builds: with racket-mode, so that the Racket roles are tested on
+      # the real thing and the site's Racket is coloured by it.
+      emacsTest = pkgs: pkgs.emacs-nox.pkgs.withPackages (epkgs: [ epkgs.racket-mode ]);
+
       # The site, https://avit-io.github.io/ocra/: the pages of sito/, every figure computed from
       # the data while it is built. Emacs only.
-      site = pkgs: pkgs.runCommand "ocra-site" { nativeBuildInputs = [ pkgs.emacs-nox pkgs.gnumake ]; } ''
+      site = pkgs: pkgs.runCommand "ocra-site" { nativeBuildInputs = [ (emacsTest pkgs) pkgs.gnumake ]; } ''
         export HOME=$TMPDIR
         cp -r ${source} src && chmod -R u+w src && cd src
         make site
@@ -139,7 +143,7 @@
 
         # No warning let through, and the tests: the contrast, the outputs, the themes, the Lisp
         # roles, the site built and read back.
-        lisp = pkgs.runCommand "ocra-test-lisp" { nativeBuildInputs = [ pkgs.emacs-nox pkgs.gnumake ]; } ''
+        lisp = pkgs.runCommand "ocra-test-lisp" { nativeBuildInputs = [ (emacsTest pkgs) pkgs.gnumake ]; } ''
           export HOME=$TMPDIR
           cp -r ${source} src && chmod -R u+w src && cd src
           make test

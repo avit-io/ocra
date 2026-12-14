@@ -119,6 +119,51 @@
     (racket-xp-def-face              nil            surface-sunken)
     (racket-xp-use-face              nil            surface-sunken)
     (racket-xp-unused-face           ink-muted      nil          italic)
+    (racket-xp-error-face            nil            nil          (wave cinabro))
+    (ocra-lisp-clause-face           syn-special    nil)
+    ;; Agda: its colouring is semantic, sent by the type checker, so every
+    ;; name has its role for sure. A function is applied; a constructor
+    ;; makes a value, as a quoted datum does; datatypes, records and modules
+    ;; are types; a postulate is the exceptional case. Agda's own colours
+    ;; (orange, purple, medium blue) are replaced, all of them. Problems are
+    ;; wavy lines, as in Flymake; an unsolved meta is ink on ochre, as the
+    ;; selection, where Agda puts yellow; what is being checked leads.
+    (agda2-highlight-keyword-face                syn-keyword nil     bold)
+    (agda2-highlight-string-face                 syn-value   nil)
+    (agda2-highlight-number-face                 syn-value   nil)
+    (agda2-highlight-symbol-face                 syn-paren   nil)
+    (agda2-highlight-primitive-type-face         syn-type    nil     italic)
+    (agda2-highlight-bound-variable-face         ink         nil)
+    (agda2-highlight-generalizable-variable-face ink         nil)
+    (agda2-highlight-inductive-constructor-face  syn-value   nil)
+    (agda2-highlight-coinductive-constructor-face syn-value  nil     italic)
+    (agda2-highlight-datatype-face               syn-type    nil     italic)
+    (agda2-highlight-record-face                 syn-type    nil     italic)
+    (agda2-highlight-module-face                 syn-type    nil     italic)
+    (agda2-highlight-field-face                  syn-member  nil)
+    (agda2-highlight-function-face               syn-apply   nil)
+    (agda2-highlight-primitive-face              syn-apply   nil)
+    (agda2-highlight-macro-face                  syn-keyword nil     bold)
+    (agda2-highlight-postulate-face              syn-special nil)
+    (agda2-highlight-pragma-face                 syn-special nil)
+    (agda2-highlight-dotted-face                 ink-muted   nil)
+    (agda2-highlight-operator-face               nil         nil)
+    (agda2-highlight-error-face                  cinabro     nil     (wave cinabro))
+    (agda2-highlight-error-warning-face          nil         nil     (wave cinabro))
+    (agda2-highlight-unsolved-meta-face          ink         selection)
+    (agda2-highlight-unsolved-constraint-face    ink         selection)
+    (agda2-highlight-termination-problem-face    nil         nil     (wave syn-special))
+    (agda2-highlight-positivity-problem-face     nil         nil     (wave syn-special))
+    (agda2-highlight-coverage-problem-face       nil         nil     (wave syn-special))
+    (agda2-highlight-incomplete-pattern-face     nil         nil     (wave syn-special))
+    (agda2-highlight-confluence-problem-face     nil         nil     (wave syn-special))
+    (agda2-highlight-instance-problem-face       nil         nil     (wave syn-special))
+    (agda2-highlight-missing-definition-face     nil         nil     (wave syn-special))
+    (agda2-highlight-shadowing-in-telescope-face nil         nil     (wave ink-muted))
+    (agda2-highlight-cosmetic-problem-face       nil         nil     (wave ink-muted))
+    (agda2-highlight-deadcode-face               ink-muted   nil     italic)
+    (agda2-highlight-catchall-clause-face        nil         surface-raised)
+    (agda2-highlight-typechecks-face             nil         surface-lead)
     ;; Headings: Ocra's Title is bold ink; the levels below take the code
     ;; roles in turn, so that a level is told by colour and by weight.
     (outline-1                       syn-keyword    nil          bold)
