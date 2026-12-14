@@ -28,7 +28,7 @@ ocra:
 out:
 	rm -rf $(OUT)
 	mkdir -p $(OUT)/css $(OUT)/nvim/colors $(OUT)/tmux $(OUT)/ghostty/themes $(OUT)/wezterm/colors \
-	         $(OUT)/claude/themes $(OUT)/osc $(OUT)/emacs
+	         $(OUT)/claude/themes $(OUT)/osc $(OUT)/tokens
 	$(BATCH) -l ocra -f ocra-batch css           > $(OUT)/css/ocra.css
 	$(BATCH) -l ocra -f ocra-batch tailwind      > $(OUT)/css/ocra-tailwind.css
 	$(BATCH) -l ocra -f ocra-batch nvim          > $(OUT)/nvim/colors/ocra.lua
@@ -42,7 +42,9 @@ out:
 	$(BATCH) -l ocra -f ocra-batch claude-dark   > $(OUT)/claude/themes/ocra-scura.json
 	$(BATCH) -l ocra -f ocra-batch osc           > $(OUT)/osc/ocra-scura
 	$(BATCH) -l ocra -f ocra-batch osc-light     > $(OUT)/osc/ocra
-	cp lisp/ocra.eld $(OUT)/ocra.eld
+	$(BATCH) -l ocra -f ocra-batch tokens        > $(OUT)/tokens/ocra.tokens.json
+	$(BATCH) -l ocra -f ocra-batch tokens-dark   > $(OUT)/tokens/ocra-scura.tokens.json
+	cp lisp/ocra.eld lisp/ocra-forma.eld $(OUT)/
 
 clean:
 	rm -rf _build lisp/*.elc

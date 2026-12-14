@@ -23,7 +23,7 @@
         version = "0.1.0";
         src = ./lisp;
         postInstall = ''
-          cp ocra.eld $out/share/emacs/site-lisp/
+          cp ocra.eld ocra-forma.eld ocra-componenti.css $out/share/emacs/site-lisp/
         '';
       };
 

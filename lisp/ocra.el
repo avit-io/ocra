@@ -19,11 +19,11 @@
 ;;   osc        escape sequences that recolour the running terminal (osc-light)
 ;;   claude     a Claude Code theme, for ~/.claude/themes/ocra.json
 ;;              (claude-dark: ocra-scura.json)
+;;   tokens     the design tokens, W3C format (DTCG 2025.10), Ocra (tokens-dark: Ocra Scura)
 ;;
 ;; test/ocra-test.el measures the contrast: every text colour reads 4.5:1 on
 ;; its grounds, in both themes.
-;; ponytail: the design system's tokens.json and the blog's main.css are
-;; still copied by hand; generate them from here when they drift.
+;; ponytail: the blog's main.css is still copied by hand.
 ;; ponytail: as a bottega library the tokens would be typed data and the
 ;; contrast a theorem, when bottega has the arithmetic (luminance needs
 ;; more than Nat).
@@ -31,6 +31,8 @@
 ;;; Code:
 
 (require 'subr-x)
+(require 'seq)
+(require 'json)
 
 (defconst ocra--directory
   (file-name-directory (or load-file-name buffer-file-name))
@@ -43,19 +45,24 @@ A list of (NAME LIGHT DARK USAGE)."
     (insert-file-contents (or file (expand-file-name "ocra.eld" ocra--directory)))
     (read (current-buffer))))
 
+;; The data files sit beside this one, compiled or not: ocra.eld (colour), ocra-forma.eld (form),
+;; ocra-componenti.css (the components). A package carries the three with the code.
 (defconst ocra-colors (ocra-read)
   "Ocra's palette: (NAME LIGHT DARK USAGE), the roles first, then the pigments.")
 
+(defconst ocra-forma (ocra-read (expand-file-name "ocra-forma.eld" ocra--directory))
+  "Ocra's form: (KIND ROW...), KIND one of family, type, space, radius,
+border, elevation, motion, layout.")
+
+(defun ocra-forma (kind)
+  "The rows of KIND in `ocra-forma': family, type, space, radius, …"
+  (or (cdr (assq kind ocra-forma)) (error "Ocra has no form `%s'" kind)))
+
 (defconst ocra-fonts
-  '((display "\"Alegreya\", \"Iowan Old Style\", Palatino, Georgia, serif")
-    (serif   "\"Alegreya\", Charter, \"Iowan Old Style\", Georgia, serif")
-    (sans    "\"Alegreya Sans\", \"Gill Sans\", system-ui, sans-serif")
-    (mono    "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace")))
+  (mapcar (lambda (row) (list (car row) (cadr row))) (ocra-forma 'family))
+  "The families: (ROLE STACK), from `ocra-forma'.")
 
 (defconst ocra-font-url "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;0,800;1,400&family=Alegreya+Sans:wght@500;700&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap")
-
-(defconst ocra-spacing '((space-1 "4px") (space-2 "8px") (space-4 "16px") (space-6 "24px") (space-10 "40px") (space-16 "64px")))
-(defconst ocra-radii '((radius-0 "0") (radius-1 "3px") (radius-paren "9999px")))
 
 ;;;; A theme is `light' or `dark'
 
@@ -74,50 +81,152 @@ A list of (NAME LIGHT DARK USAGE)."
   "The texts of F on each element of LIST, one after another."
   (mapconcat f list ""))
 
-;;;; css
+;;;; css: the tokens, generated; then the components, a stylesheet that only reads tokens
 
 (defun ocra--decls (theme)
   (mapconcat (lambda (c) (format "--%s:%s" (car c) (ocra--pick c theme)))
              ocra-colors ";"))
 
-;; The classes are the shapes: .btn is round (apply), .card and .repl are squared (eval).
-(defconst ocra-classes
-  "body{margin:0;background:var(--surface);color:var(--ink);font:400 19px/31px var(--font-serif)}
-#affresco{padding:var(--space-10) max(var(--space-4),env(safe-area-inset-left,0px))}
-h1,h2{font-family:var(--font-display);font-weight:700;line-height:1.2;margin:0}
-.card{display:flex;flex-direction:column;gap:var(--space-4);max-width:28em;background:var(--surface-raised);padding:var(--space-6);border-radius:var(--radius-0)}
-.row{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
-.digits{min-width:2em;text-align:center;font:600 20px/1 var(--font-mono)}
-.btn{font:500 16px/24px var(--font-sans);padding:var(--space-2) var(--space-4);border-radius:var(--radius-paren);border:2px solid var(--primary);background:var(--primary);color:var(--on-primary);cursor:pointer}
-.btn--quiet{background:transparent;color:var(--ink);border-color:var(--ink)}
-.btn:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-input{font:500 16px/24px var(--font-sans);color:var(--ink);background:var(--surface-sunken);border:1px solid var(--ink);border-radius:var(--radius-1);padding:var(--space-1) var(--space-2)}
-.repl{background:var(--surface-sunken);font:400 15px/24px var(--font-mono);padding:var(--space-6);overflow-x:auto;border-radius:var(--radius-0)}
-.repl .kw{color:var(--syn-keyword);font-weight:600}.repl .str{color:var(--syn-value)}.repl .com{color:var(--syn-comment);font-style:italic}.repl .par{color:var(--syn-paren)}
-.repl .val::before{content:\"⇒ \";color:var(--ink-muted)}.err{color:var(--cinabro)}.ok{color:var(--terraverde)}")
+(defun ocra-type-css (row)
+  "The `font' shorthand of a ROW of type: WEIGHT [italic] SIZE/LINE FAMILY."
+  (pcase-let ((`(,_ ,family ,size ,line ,weight ,style . ,_) row))
+    (format "%s%d %dpx/%dpx var(--font-%s)"
+            (if (eq style 'italic) "italic " "") weight size line family)))
+
+(defun ocra--form-decls ()
+  "The tokens that do not change with the theme.
+Families, type, space, shape, motion, layout."
+  (string-join
+   (append
+    (mapcar (lambda (f) (format "--font-%s:%s" (car f) (cadr f))) ocra-fonts)
+    (mapcar (lambda (r) (format "--type-%s:%s" (car r) (ocra-type-css r))) (ocra-forma 'type))
+    (mapcar (lambda (r) (format "--%s:%dpx" (car r) (cadr r))) (ocra-forma 'space))
+    (mapcar (lambda (r) (format "--%s:%s" (car r) (cadr r)))
+            (append (ocra-forma 'radius) (ocra-forma 'border) (ocra-forma 'motion)
+                    (ocra-forma 'layout))))
+   ";"))
+
+(defun ocra-components ()
+  "The stylesheet of the components, beside this file.
+It reads tokens and names no colour."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "ocra-componenti.css" ocra--directory))
+    (buffer-string)))
 
 (defun ocra-css ()
   (concat
    (format "@import url(\"%s\");\n" ocra-font-url)
-   ":root{color-scheme:light;" (ocra--decls 'light) ";"
-   (mapconcat (lambda (f) (format "--font-%s:%s" (car f) (cadr f))) ocra-fonts ";") ";"
-   (mapconcat (lambda (s) (format "--%s:%s" (car s) (cadr s)))
-              (append ocra-spacing ocra-radii) ";")
-   "}\n"
+   ":root{color-scheme:light;" (ocra--decls 'light) ";" (ocra--form-decls) "}\n"
    "@media (prefers-color-scheme: dark){:root:not([data-theme=\"light\"]){color-scheme:dark;"
    (ocra--decls 'dark) "}}\n"
    ":root[data-theme=\"dark\"]{color-scheme:dark;" (ocra--decls 'dark) "}\n"
-   ocra-classes "\n"))
+   (ocra-components)))
 
 ;;;; tailwind: the utilities read the variables, so the themes switch by themselves
 
 (defun ocra-tailwind ()
+  "A Tailwind v4 theme over Ocra's variables.
+The spacing unit is 4px, as Ocra's: p-4 is space-4, 16px, and the names agree."
   (concat
    "@theme inline {\n"
    (ocra--each (lambda (c) (format "  --color-%s: var(--%s);\n" (car c) (car c))) ocra-colors)
    (ocra--each (lambda (f) (format "  --font-%s: var(--font-%s);\n" (car f) (car f))) ocra-fonts)
-   "  --radius-paren: 9999px;\n}\n"
+   "  --spacing: 4px;\n"
+   (ocra--each (lambda (r)
+                 (pcase-let ((`(,name ,_ ,size ,line ,weight . ,_) r))
+                   (format "  --text-%s: %dpx;\n  --text-%s--line-height: %dpx;\n  --text-%s--font-weight: %d;\n"
+                           name size name line name weight)))
+               (ocra-forma 'type))
+   (ocra--each (lambda (r) (format "  --%s: %s;\n" (car r) (cadr r))) (ocra-forma 'radius))
+   (ocra--each (lambda (r) (format "  --ease-%s: %s;\n" (string-remove-prefix "easing-" (symbol-name (car r))) (cadr r)))
+               (seq-filter (lambda (r) (string-prefix-p "easing-" (symbol-name (car r)))) (ocra-forma 'motion)))
+   "}\n"
    "@custom-variant dark (&:where([data-theme=\"dark\"], [data-theme=\"dark\"] *));\n"))
+
+;;;; Design tokens: the W3C format (DTCG 2025.10), one document a theme
+
+;; A theme is a whole document: colour and form together, so that a tool reads one file. The
+;; colours carry their role's usage as $description; form tokens are the same in both.
+;; ponytail: one document with a resolver (the DTCG Resolver Module) when the tools read it.
+
+(defconst ocra-tokens-schema "https://www.designtokens.org/schemas/2025.10/format.json")
+
+(defun ocra--hex-components (hex)
+  "HEX, #rrggbb or #rrggbbaa, as (COMPONENTS ALPHA).
+The components are sRGB in 0..1, rounded to 4 places."
+  (let ((c (lambda (i) (/ (round (* 10000 (/ (string-to-number (substring hex i (+ i 2)) 16) 255.0)))
+                          10000.0))))
+    (list (vector (funcall c 1) (funcall c 3) (funcall c 5))
+          (if (= (length hex) 9) (funcall c 7) 1))))
+
+(defun ocra--token (type value &optional description)
+  (append `(("$type" . ,type) ("$value" . ,value))
+          (and description `(("$description" . ,description)))))
+
+(defun ocra--px (n) `(("value" . ,n) ("unit" . "px")))
+
+(defun ocra--css-length (css)
+  "A css length of Ocra (\"3px\", \"40em\", \"0\") as a DTCG dimension, or nil."
+  (cond ((equal css "0") (ocra--px 0))
+        ((string-match "\\`\\([0-9.]+\\)\\(px\\|rem\\)\\'" css)
+         `(("value" . ,(string-to-number (match-string 1 css))) ("unit" . ,(match-string 2 css))))))
+
+(defun ocra--stack (stack)
+  "A css font stack as a list of names, quotes taken off."
+  (vconcat (mapcar (lambda (s) (string-trim s "[ \"]+" "[ \"]+")) (split-string stack ","))))
+
+(defun ocra-tokens-data (theme)
+  "Ocra in THEME as a DTCG document: an alist ready for `json-encode'."
+  `(("$schema" . ,ocra-tokens-schema)
+    ("$description" . ,(format "%s: the tokens of avit-io/ocra, written by ocra.el." (ocra--name theme)))
+    ("color"
+     ,@(mapcar (lambda (c)
+                 (let* ((hex (ocra--pick c theme)) (parts (ocra--hex-components hex)))
+                   (cons (symbol-name (car c))
+                         (ocra--token "color" `(("colorSpace" . "srgb") ("components" . ,(car parts))
+                                                ("alpha" . ,(cadr parts)) ("hex" . ,(substring hex 0 7)))
+                                      (nth 3 c)))))
+               ocra-colors))
+    ("font"
+     ("family" ,@(mapcar (lambda (r) (cons (symbol-name (car r)) (ocra--token "fontFamily" (ocra--stack (cadr r)) (nth 2 r))))
+                         (ocra-forma 'family))))
+    ("type"
+     ,@(mapcar (lambda (r)
+                 (pcase-let ((`(,name ,family ,size ,line ,weight ,_ ,usage) r))
+                   (cons (symbol-name name)
+                         (ocra--token "typography"
+                                      `(("fontFamily" . ,(format "{font.family.%s}" family))
+                                        ("fontSize" . ,(ocra--px size))
+                                        ("fontWeight" . ,weight)
+                                        ("letterSpacing" . ,(ocra--px 0))
+                                        ("lineHeight" . ,(/ (round (* 10000 (/ line (float size)))) 10000.0)))
+                                      usage))))
+               (ocra-forma 'type)))
+    ("space" ,@(mapcar (lambda (r) (cons (symbol-name (car r)) (ocra--token "dimension" (ocra--px (cadr r)) (nth 2 r))))
+                       (ocra-forma 'space)))
+    ("radius" ,@(mapcar (lambda (r) (cons (symbol-name (car r)) (ocra--token "dimension" (ocra--css-length (cadr r)) (nth 2 r))))
+                        (ocra-forma 'radius)))
+    ("border" ,@(mapcar (lambda (r) (cons (symbol-name (car r)) (ocra--token "dimension" (ocra--css-length (cadr r)) (nth 2 r))))
+                        (ocra-forma 'border)))
+    ("motion"
+     ,@(mapcar (lambda (r)
+                 (let ((css (cadr r)))
+                   (cons (symbol-name (car r))
+                         (if (string-match "\\`\\([0-9]+\\)ms\\'" css)
+                             (ocra--token "duration" `(("value" . ,(string-to-number (match-string 1 css))) ("unit" . "ms")) (nth 2 r))
+                           (ocra--token "cubicBezier"
+                                        (vconcat (mapcar #'string-to-number
+                                                         (split-string (replace-regexp-in-string "[^0-9., ]" "" css) "[, ]+" t)))
+                                        (nth 2 r))))))
+               (ocra-forma 'motion)))
+    ;; measure and rail are in em, relative to the text: DTCG has no em, so they stay css only
+    ("layout" ,@(mapcar (lambda (r) (cons (symbol-name (car r)) (ocra--token "dimension" (ocra--css-length (cadr r)) (nth 2 r))))
+                        (seq-filter (lambda (r) (ocra--css-length (cadr r))) (ocra-forma 'layout))))))
+
+(defun ocra-tokens (theme)
+  "Ocra in THEME as DTCG JSON, pretty and in a stable order."
+  (let ((json-encoding-pretty-print t) (json-encoding-default-indentation "  "))
+    (concat (json-encode (ocra-tokens-data theme)) "\n")))
 
 ;;;; The editor and the terminal: the same roles, as a colorscheme
 
@@ -352,7 +461,8 @@ input{font:500 16px/24px var(--font-sans);color:var(--ink);background:var(--surf
     ("ghostty" ocra-ghostty dark) ("ghostty-light" ocra-ghostty light)
     ("tmux" ocra-tmux dark) ("tmux-light" ocra-tmux light)
     ("osc" ocra-osc dark) ("osc-light" ocra-osc light)
-    ("claude" ocra-claude light) ("claude-dark" ocra-claude dark))
+    ("claude" ocra-claude light) ("claude-dark" ocra-claude dark)
+    ("tokens" ocra-tokens light) ("tokens-dark" ocra-tokens dark))
   "What Ocra can write: (NAME FUNCTION ARGUMENTS...).")
 
 (defun ocra-output (what)

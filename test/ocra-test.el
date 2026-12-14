@@ -59,6 +59,76 @@
     (should (< 100 (length (ocra-output (car o))))))
   (should (string-match-p "osc-light" (cadr (should-error (ocra-output "emacs"))))))
 
+;;;; Form (ocra-forma.eld), components (ocra-componenti.css), tokens
+
+(ert-deftest ocra-forma-on-the-grid ()
+  "Every space and every line height is a multiple of 4: one rhythm for text and boxes."
+  (dolist (r (ocra-forma 'space))
+    (should (equal (list (car r) (% (cadr r) 4)) (list (car r) 0))))
+  (dolist (r (ocra-forma 'type))
+    (should (equal (list (car r) (% (nth 3 r) 4)) (list (car r) 0)))
+    ;; and no reading text below 13px, no caption below 14
+    (should (>= (nth 2 r) 13))))
+
+(ert-deftest ocra-forma-names-its-families ()
+  (dolist (r (ocra-forma 'type))
+    (should (assq (nth 1 r) (ocra-forma 'family)))))
+
+(defun ocra-test--components ()
+  (ocra-components))
+
+(ert-deftest ocra-components-name-no-colour-and-no-pixel ()
+  "The components read tokens: a hex colour or a length in px there would escape them."
+  (let ((css (replace-regexp-in-string "/\\*\\(?:.\\|\n\\)*?\\*/" "" (ocra-test--components))))
+    (should-not (string-match-p "#[0-9a-fA-F]\\{3,8\\}\\b" css))
+    (should-not (string-match-p "[0-9]px" css))
+    (should-not (string-match-p "rgba?(" css))))
+
+(ert-deftest ocra-components-every-token-exists ()
+  "Every var(--x) the components read is a token Ocra writes."
+  (let ((defined (with-temp-buffer
+                   (insert (ocra-css))
+                   (goto-char (point-min))
+                   (let (names)
+                     (while (re-search-forward "--\\([a-z0-9-]+\\):" nil t)
+                       (push (match-string 1) names))
+                     names)))
+        (css (ocra-test--components))
+        (start 0))
+    (while (string-match "var(--\\([a-z0-9-]+\\)" css start)
+      (should (equal (list (match-string 1 css) t)
+                     (list (match-string 1 css) (and (member (match-string 1 css) defined) t))))
+      (setq start (match-end 0)))))
+
+(ert-deftest ocra-components-contrast ()
+  "The pairs the components make that the palette's own tests do not."
+  (dolist (theme '(light dark))
+    (let ((c (lambda (n) (ocra-color n theme))))
+      (ocra-test--reads (funcall c 'on-primary) (funcall c 'focus) (format "button hover (%s)" theme))
+      (ocra-test--reads (funcall c 'on-primary) (funcall c 'ink-muted) (format "button pressed (%s)" theme))
+      (ocra-test--reads (funcall c 'on-primary) (funcall c 'cinabro) (format "error badge (%s)" theme))
+      (ocra-test--reads (funcall c 'on-primary) (funcall c 'terraverde) (format "success badge (%s)" theme))
+      ;; on surface-lead-strong only ink: ink-muted reads 4.3:1 there in the dark, too little
+      (ocra-test--reads (funcall c 'ink-muted) (funcall c 'surface-lead) (format "group label on lead (%s)" theme)))))
+
+(ert-deftest ocra-tokens-are-dtcg ()
+  (dolist (theme '(light dark))
+    (let* ((doc (json-parse-string (ocra-tokens theme) :object-type 'alist))
+           (colors (alist-get 'color doc))
+           (families (alist-get 'family (alist-get 'font doc))))
+      (should (equal (alist-get '$schema doc) ocra-tokens-schema))
+      (should (= (length colors) (length ocra-colors)))
+      (dolist (c colors)
+        (let ((v (alist-get '$value (cdr c))))
+          (should (equal (alist-get '$type (cdr c)) "color"))
+          (should (string-match-p "\\`#[0-9a-f]\\{6\\}\\'" (alist-get 'hex v)))
+          (should (= (length (alist-get 'components v)) 3))))
+      ;; a typography token names a family that is there
+      (dolist (ty (alist-get 'type doc))
+        (let ((ref (alist-get 'fontFamily (alist-get '$value (cdr ty)))))
+          (should (string-match "\\`{font\\.family\\.\\([a-z]+\\)}\\'" ref))
+          (should (assq (intern (match-string 1 ref)) families)))))))
+
 ;;;; The Emacs themes (ocra-theme.el)
 
 (require 'ocra-theme)

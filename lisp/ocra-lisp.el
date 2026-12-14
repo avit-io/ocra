@@ -42,7 +42,7 @@
     ;; Racket and Scheme
     let-values let*-values letrec-values define-values for for/list for/fold for*/list
     parameterize with-handlers match match-define syntax-rules syntax-case)
-  "Heads whose first argument (or second, for a named form) is a list of bindings.")
+  "Heads whose first argument is a list of bindings (the second, if named).")
 
 (defun ocra-lisp--quoted-p (open)
   "Non-nil if the list opening at OPEN is read as data.
