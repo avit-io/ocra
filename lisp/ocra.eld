@@ -36,9 +36,9 @@
                 :it "Codice: la struttura, forme speciali e macro, in grassetto.")
  (syn-value      "#38641f" "#a9c592" "Code: a value, what evaluates to itself: strings, numbers, booleans, quoted data (terra verde)."
                 :it "Codice: un valore, ciò che valuta a sé: stringhe, numeri, booleani, dati quotati (terra verde).")
- (syn-apply      "#2b5582" "#9fb4c2" "Code: what is applied, the operator of a call (blu di Prussia). Bold where a procedure is born."
+ (syn-apply      "#2b5582" "#82b8db" "Code: what is applied, the operator of a call (blu di Prussia). Bold where a procedure is born."
                 :it "Codice: ciò che si applica, l'operatore di una chiamata (blu di Prussia). In grassetto dove una procedura nasce.")
- (syn-type       "#1b5f58" "#9cc1b4" "Code: types, italic (verdacqua)."
+ (syn-type       "#1b5f58" "#8dc5b2" "Code: types, italic (verdacqua)."
                 :it "Codice: i tipi, in corsivo (verdacqua).")
  (syn-special    "#86490a" "#e0bd6a" "Code: escapes, labels, warnings (ocra bruciata)."
                 :it "Codice: escape, etichette, avvisi (ocra bruciata).")
