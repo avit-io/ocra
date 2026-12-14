@@ -1,0 +1,30 @@
+#+TITLE: Neovim
+#+SUBTITLE: Un colorscheme solo, colors/ocra.lua: Ocra Scura con background=dark, Ocra con light. Treesitter e il language server colorano per ruolo.
+
+* Usarlo
+
+#+begin_src sh
+emacs --batch -Q -L lisp -l ocra -f ocra-batch nvim > ~/.config/nvim/colors/ocra.lua
+#+end_src
+
+Con home-manager, =programs.ocra.enable= lo mette al suo posto. Poi:
+
+#+begin_src lua
+vim.o.background = "dark"   -- o "light"
+vim.cmd.colorscheme("ocra")
+#+end_src
+
+=vim.g.ocra= tiene la tavolozza del tema corrente, per i plugin che vogliono colori e non gruppi
+(lualine). =terminal_color_0= … =15= sono i sedici colori ANSI di Ocra.
+
+* I token semantici
+
+Una chiamata è applicata, non nata, quindi non è in grassetto: in Racket ogni testa di lista
+smette di gridare. Dove il language server sa che un nome nasce (la definizione di una funzione,
+di una variabile, di un parametro), è in grassetto.
+
+#+OCRA: estratto "nvim" 18 text
+
+* I gruppi
+
+#+OCRA: gruppi-nvim

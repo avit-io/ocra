@@ -1,0 +1,38 @@
+#+TITLE: Dialoghi
+#+SUBTITLE: Un dialogo sale di un livello e ha un bordo d'inchiostro. Sotto, la pagina si vela del suo stesso colore.
+
+#+begin_export ocra
+<div class="dialog" role="dialog" aria-labelledby="{{id}}-t">
+  <h3 id="{{id}}-t" class="card__title" style="margin: 0 0 var(--space-2)">Eliminare il ramo «storico»?</h3>
+  <p style="margin: 0 0 var(--space-6)">Il ramo ha 214 commit che non sono altrove. Non si torna indietro.</p>
+  <div class="row" style="justify-content: flex-end">
+    <button class="btn btn--quiet" type="button">Annulla</button>
+    <button class="btn" type="button">Elimina il ramo</button>
+  </div>
+</div>
+#+end_export
+
+* Anatomia
+
+- =dialog=, =.dialog= :: =surface-raised=, bordo =border-2= in =ink=, =radius-0=, =space-6=
+  dentro, larghezza fino a =--measure=.
+- =::backdrop= :: =surface= all'80%: la pagina resta, velata.
+- il titolo :: una domanda, se il dialogo chiede qualcosa.
+- le azioni :: a destra, la prima per ultima; la prima dice che cosa succederà (/Elimina il
+  ramo/), non /OK/.
+
+* Disclosure
+
+Ciò che si apre sul posto è un =<details>=: il sommario in =--type-label=, il contenuto sotto.
+
+#+begin_export ocra
+<details>
+  <summary>Che cosa fa ocra-lisp-mode</summary>
+  <p>Aggiunge i ruoli che i modi Lisp classici non conoscono: chiamate, macro, valori, parentesi.</p>
+</details>
+#+end_export
+
+* Le regole
+
+- Un dialogo si apre solo se serve una risposta. Per dire qualcosa, basta un esito.
+- Si chiude con Esc, e il fuoco torna dove era.

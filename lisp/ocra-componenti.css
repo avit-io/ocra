@@ -8,6 +8,9 @@
 
 /* ---- The page ---- */
 
+/* An element that wears a theme wears its ground and its ink: a panel in the other theme. */
+[data-theme] { background: var(--surface); color: var(--ink); }
+
 body { margin: 0; background: var(--surface); color: var(--ink); font: var(--type-body); }
 ::selection { background: var(--selection); color: var(--ink); }
 h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; margin: 0; }
@@ -102,7 +105,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); padd
 /* ---- Code: what the evaluator does with each word ---- */
 
 code, kbd, samp { font-family: var(--font-mono); font-size: 0.85em; }
-:not(pre) > code { background: var(--surface-sunken); padding: 0 var(--space-1); }
+:not(pre) > code { background: var(--surface-sunken); padding: 0 0.2em; white-space: nowrap; }
 kbd { border: var(--border-1) solid var(--ink-muted); border-radius: var(--radius-1);
       padding: 0 var(--space-1); background: var(--surface-raised); }
 .repl {

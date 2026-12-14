@@ -1,0 +1,23 @@
+#+TITLE: Token
+#+SUBTITLE: Tutte le variabili che ocra.css scrive, e i token nel formato del W3C per gli strumenti che li leggono.
+
+* Le uscite
+
+#+OCRA: uscite
+
+* Formato W3C
+
+=tokens= e =tokens-dark= scrivono un documento nel formato del Design Tokens Community Group
+(versione 2025.10), uno per tema, con colori, famiglie, tipografia, spazio, raggi, bordi e
+movimento. Ogni token porta il suo uso come =$description=; la tipografia nomina la famiglia per
+riferimento (={font.family.serif}=). Si scaricano anche da qui: [[https://avit-io.github.io/ocra/ocra.tokens.json][ocra.tokens.json]],
+[[https://avit-io.github.io/ocra/ocra-scura.tokens.json][ocra-scura.tokens.json]].
+
+#+OCRA: estratto "tokens" 24 json
+
+=--measure= e =--rail= sono in em, relativi al testo: il formato non ha l'em, e restano solo in
+CSS.
+
+* Le variabili CSS
+
+#+OCRA: token-css

@@ -1,0 +1,26 @@
+#+TITLE: Tabelle
+#+SUBTITLE: Un campo di lettura: righe separate da un filo, la testa nel colore che guida, le cifre allineate a destra.
+
+#+begin_export ocra
+<table class="table">
+  <thead><tr><th>Token</th><th>Dove</th><th class="num">px</th></tr></thead>
+  <tbody>
+    <tr><td><code>space-2</code></td><td>tra due pulsanti</td><td class="num">8</td></tr>
+    <tr><td><code>space-4</code></td><td>tra due paragrafi</td><td class="num">16</td></tr>
+    <tr><td><code>space-6</code></td><td>dentro una scheda</td><td class="num">24</td></tr>
+  </tbody>
+</table>
+#+end_export
+
+* Anatomia
+
+- =.table th= :: =--type-label= su =surface-lead=: la testa guida la lettura della colonna.
+- =.table td= :: =space-2= sopra e sotto, =space-3= ai lati, un filo di =line= sotto.
+- =.num= :: cifre monospaziate e tabulari, a destra.
+- =.table--dense= :: =--type-body-small=, per le tabelle di riferimento.
+
+* Le regole
+
+- Una tabella è per confrontare. Se una colonna sola, è un elenco.
+- Niente righe a strisce: il filo basta, e le strisce si confondono con la selezione.
+- Una tabella larga scorre dentro la pagina; la pagina non scorre di lato.

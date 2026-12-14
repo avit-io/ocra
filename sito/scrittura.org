@@ -1,0 +1,44 @@
+#+TITLE: Scrittura
+#+SUBTITLE: Una parola prima di un colore. Le interfacce di Ocra parlano poco, in italiano piano, e dicono che cosa è successo e che cosa fare.
+
+* La voce
+
+Si scrive come si parla a una persona che lavora accanto: frasi corte, verbi attivi, nessuna
+esclamazione. Si dice che cosa è successo e, se serve, che cosa fare dopo. Non ci si scusa e non
+si festeggia.
+
+#+begin_export html
+<div class="choice">
+  <div><p>Così</p><p><strong>Errore</strong> Il file non si salva: la cartella è di sola lettura.</p></div>
+  <div><p>Non così</p><p>Oops! Qualcosa è andato storto 😕</p></div>
+</div>
+<div class="choice">
+  <div><p>Così</p><p><strong>Fatto</strong> 12 test passati.</p></div>
+  <div><p>Non così</p><p>Evviva! Tutti i test sono passati con successo!</p></div>
+</div>
+#+end_export
+
+* Le parole degli esiti
+
+| Esito      | Parola       | Colore       |
+|------------+--------------+--------------|
+| errore     | =Errore=     | =cinabro=    |
+| riuscita   | =Fatto=      | =terraverde= |
+| avviso     | =Attenzione= | =syn-special= |
+| nota       | =Nota=       | =ink-muted=  |
+
+La parola viene prima, in grassetto, ed è la stessa ovunque: un errore si chiama /Errore/ sul
+sito, nel terminale e nell'editor.
+
+* I pulsanti
+
+Un pulsante è un verbo all'infinito, che dice ciò che succederà: /Salva/, /Esegui/, /Elimina il
+file/. Non /OK/, non /Sì/: chi legge un pulsante da solo deve sapere che cosa fa.
+
+* Le convenzioni
+
+- Le virgolette sono basse, «così»; le citazioni dentro le citazioni, “così”.
+- I numeri hanno la virgola decimale nel testo (4,5:1 si legge meglio di 4.5:1 in una frase
+  italiana), il punto nel codice e nelle tabelle dei valori.
+- I nomi del codice vanno in carattere monospaziato: =ocra-color=, =--surface=.
+- Le unità vanno separate dal numero: 16 px, 120 ms.

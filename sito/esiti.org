@@ -1,0 +1,34 @@
+#+TITLE: Esiti
+#+SUBTITLE: Che cosa è successo, detto con una parola prima che con un colore. Il colore conferma la parola; da solo non dice niente.
+
+#+begin_export ocra
+<p class="outcome outcome--error"><strong>Errore</strong> Il file non si salva: la cartella è di sola lettura.</p>
+<p class="outcome outcome--success"><strong>Fatto</strong> 22 test passati.</p>
+<p class="outcome outcome--warning"><strong>Attenzione</strong> La palette è cambiata: rigenera i temi.</p>
+<p class="outcome"><strong>Nota</strong> I colori si leggono da ocra.eld.</p>
+#+end_export
+
+* Anatomia
+
+- =.outcome= :: un campo squadrato su =surface-raised=, con un filo di =border-2= a sinistra.
+- la parola :: il primo =<strong>=: /Errore/, /Fatto/, /Attenzione/, /Nota/. Prende il colore
+  dell'esito, il resto resta inchiostro.
+- =.outcome--error=, =--success=, =--warning= :: il colore del filo e della parola: =cinabro=,
+  =terraverde=, =syn-special=. Senza variante, =ink-muted=: una nota.
+
+* Dentro una frase
+
+Nel mezzo di un testo o di una riga di tabella, =.err= e =.ok= colorano una parola sola: la parola
+c'è già.
+
+#+begin_export ocra
+<p>Il controllo è <span class="ok">passato</span> su Linux ed è <span class="err">fallito</span> su macOS.</p>
+<p><span class="badge badge--success">passato</span> <span class="badge badge--error">fallito</span></p>
+#+end_export
+
+* Le regole
+
+- La parola è sempre la stessa, ovunque: sul sito, nel terminale, nell'editor.
+- Un errore dice il perché e, se c'è, il rimedio.
+- Un esito non si chiude da solo dopo qualche secondo: chi legge lentamente lo legge lo stesso.
+- Niente icone senza parola. Un'icona accanto alla parola è ammessa; al suo posto, no.

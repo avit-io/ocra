@@ -1,0 +1,33 @@
+#+TITLE: Codice e REPL
+#+SUBTITLE: Il codice sta un livello sotto la pagina, in un campo squadrato. Il REPL mostra una valutazione e il suo valore, preceduto dalla freccia ⇒.
+
+#+begin_export ocra
+<pre class="repl"><span class="syn-paren">(</span><span class="syn-keyword">define</span> <span class="syn-paren">(</span><span class="syn-born">quadrato</span> x<span class="syn-paren">)</span> <span class="syn-paren">(</span><span class="syn-apply">*</span> x x<span class="syn-paren">))</span>
+<span class="syn-paren">(</span><span class="syn-apply">quadrato</span> <span class="syn-value">7</span><span class="syn-paren">)</span>
+<span class="val">49</span></pre>
+#+end_export
+
+* Le classi
+
+- =.repl= :: un blocco di codice: =surface-sunken=, =--type-code=, =space-6= dentro, scorre
+  orizzontalmente invece di andare a capo.
+- =.val= :: il valore di una valutazione, su una riga sua, in =ink-muted=, dopo ⇒.
+- =.syn-keyword=, =.syn-apply=, =.syn-born=, =.syn-value=, =.syn-type=, =.syn-special=,
+  =.syn-member=, =.syn-comment=, =.syn-paren= :: i ruoli del codice, per chi colora a mano o da un
+  proprio analizzatore. =.syn-born= è ciò che si applica dove nasce: la definizione.
+- =code= :: nel testo, un nome di codice: =surface-sunken= e il monospaziato al 85% del corpo.
+- =kbd= :: un tasto: C-z o si scrive =<kbd>C-z</kbd> <kbd>o</kbd>=.
+
+* I tasti
+
+#+begin_export ocra
+<p>Per passare da Ocra a Ocra Scura: <kbd>C-z</kbd> <kbd>o</kbd>. La funzione è <code>ocra-theme-toggle</code>.</p>
+#+end_export
+
+* Le regole
+
+- Il codice non va a capo: scorre. Un a capo nel posto sbagliato cambia ciò che si legge.
+- Il valore di un esempio è quello vero, calcolato: su questo sito i blocchi di Emacs Lisp sono
+  colorati da Emacs mentre il sito si costruisce.
+- Un blocco lungo si accorcia, non si rimpicciolisce: =--type-code-small= è per le tabelle e i
+  margini.

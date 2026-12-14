@@ -9,11 +9,21 @@
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs { inherit system; overlays = [ self.overlays.default ]; }));
 
-      # What a build reads: the lisp, the tests, the Makefile. Not the whole repository.
+      # What a build reads: the lisp, the tests, the site's pages and its tool, the Makefile.
+      # Not the whole repository.
       source = nixpkgs.lib.fileset.toSource {
         root = ./.;
-        fileset = nixpkgs.lib.fileset.unions [ ./lisp ./test ./Makefile ];
+        fileset = nixpkgs.lib.fileset.unions [ ./lisp ./test ./sito ./tools ./Makefile ];
       };
+
+      # The site, https://avit-io.github.io/ocra/: the pages of sito/, every figure computed from
+      # the data while it is built. Emacs only.
+      site = pkgs: pkgs.runCommand "ocra-site" { nativeBuildInputs = [ pkgs.emacs-nox pkgs.gnumake ]; } ''
+        export HOME=$TMPDIR
+        cp -r ${source} src && chmod -R u+w src && cd src
+        make site
+        cp -r _build/site $out
+      '';
     in
     {
       # The Emacs package, for any Emacs's package set: (require 'ocra-theme), (require 'ocra-lisp).
@@ -56,6 +66,8 @@
       packages = forAll (pkgs: {
         default = pkgs.ocra;
         emacs = pkgs.emacs-nox.pkgs.ocra;
+        # nix build .#site → the site, as GitHub Pages serves it
+        site = site pkgs;
       });
 
       # home-manager: imports = [ ocra.homeManagerModules.default ]; programs.ocra.enable = true;
@@ -117,7 +129,10 @@
         };
 
       checks = forAll (pkgs: {
-        # No warning let through, and the tests: the contrast, the outputs, the themes, the Lisp roles.
+        site = site pkgs;
+
+        # No warning let through, and the tests: the contrast, the outputs, the themes, the Lisp
+        # roles, the site built and read back.
         lisp = pkgs.runCommand "ocra-test-lisp" { nativeBuildInputs = [ pkgs.emacs-nox pkgs.gnumake ]; } ''
           export HOME=$TMPDIR
           cp -r ${source} src && chmod -R u+w src && cd src

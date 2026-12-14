@@ -1,0 +1,43 @@
+#+TITLE: Ocra
+#+SUBTITLE: Il linguaggio grafico di avit-io: una tavolozza di terre, tre forme, una regola per il codice. E tutto ciò che ne esce, dal sito al terminale.
+
+#+OCRA: segno 120
+
+Ocra nasce da due pigmenti: l'ocra gialla, la terra più antica che si sia usata per dipingere,
+e il nero di vite, il carbone dei tralci bruciati. Sono i colori dell'intonaco prima
+dell'affresco. Il tema chiaro è l'intonaco con l'inchiostro sopra; lo scuro è la stessa terra
+bruciata, con l'intonaco che diventa l'inchiostro.
+
+Su questi due pigmenti si regge un linguaggio intero: le superfici e i loro livelli, gli
+inchiostri, il codice, le forme, le misure, il movimento. Lo stesso linguaggio veste i siti di
+avit-io, Emacs, Neovim, tmux, i terminali e Claude Code, perché viene da un solo file di dati.
+
+#+OCRA: tavolozza
+
+* Tre idee
+
+- *Il codice si colora per quello che il valutatore ne fa*, non per il tipo di parola. Un
+  valore è terra verde, ciò che si applica è blu di Prussia, la struttura è inchiostro in
+  grassetto, le parentesi fanno un passo indietro. Vedi [[file:codice.org][Il codice]].
+- *La forma dice che cosa fa una cosa.* Quadrato è /eval/: ciò che si legge. Tondo è /apply/:
+  ciò che si preme, con le estremità di una parentesi. Appena arrotondato è dove si scrive.
+  Vedi [[file:forma.org][Forma]].
+- *Il contrasto si misura, non si giudica a occhio.* Ogni inchiostro legge almeno 4,5:1 su ogni
+  superficie, nei due temi, e un test lo verifica a ogni modifica. Vedi
+  [[file:accessibilita.org][Accessibilità]].
+
+* Le sezioni
+
+#+OCRA: sezioni
+
+* Da dove viene ogni cosa
+
+Una tavolozza, =ocra.eld=, e una forma, =ocra-forma.eld=: due file di dati in Lisp. Da lì
+=ocra.el= scrive il foglio di stile, i token nel formato del W3C, i temi di Neovim, tmux, Ghostty,
+WezTerm e Claude Code; =ocra-theme.el= ne fa i due temi di Emacs. Anche questo sito si
+costruisce da lì: i campioni, le tabelle di contrasto, le scale non sono scritte a mano.
+
+#+begin_src sh
+nix build github:avit-io/ocra          # tutte le uscite in result/share/ocra
+nix build github:avit-io/ocra#site     # questo sito
+#+end_src

@@ -1,0 +1,46 @@
+#+TITLE: Tipografia
+#+SUBTITLE: Tre mani: Alegreya per leggere, Alegreya Sans per agire e nominare, IBM Plex Mono per il codice. Dieci stili, tutti sulla griglia di quattro.
+
+* Le famiglie
+
+Alegreya è un carattere da libro, nato per testi lunghi: ha il ritmo della calligrafia e regge il
+corpo piccolo. La sua sorella senza grazie, Alegreya Sans, è della stessa mano: le etichette e i
+pulsanti stanno accanto al testo senza stridere. IBM Plex Mono ha la stessa altezza della x e un
+peso vicino: il codice dentro un paragrafo non salta.
+
+#+OCRA: famiglie
+
+* La scala
+
+Ogni stile è un token =--type-NOME=, l'intera abbreviazione =font= di CSS: peso, corpo, altezza di
+riga, famiglia. Si usa così, tutto insieme, o con la classe =.type-NOME=.
+
+#+OCRA: scala-tipo
+
+#+begin_src css
+h1 { font: var(--type-headline); }
+.didascalia { font: var(--type-caption); color: var(--ink-muted); }
+#+end_src
+
+* Le regole
+
+- *Le altezze di riga sono multipli di quattro.* Il corpo è 19 su 32: la riga cade sulla stessa
+  griglia degli spazi.
+- *La colonna di lettura è di 40 em* (=--measure=), circa settanta caratteri di corpo. Una
+  pagina può essere più larga per una tabella; la prosa resta nella sua misura.
+- *Il corsivo ha due usi*: l'enfasi nel testo, e nel codice ciò che non si valuta (i commenti) o
+  descrive (i tipi).
+- *Il grassetto è struttura.* Titoli, la forma speciale nel codice, la definizione: dove qualcosa
+  nasce. Non si usa per alzare la voce.
+- *Le cifre in tabella sono monospaziate e allineate a destra*, così le colonne si confrontano a
+  colpo d'occhio.
+- *Mai sotto i 14 px per un'etichetta, mai sotto i 13 per il codice*: il test di =ocra-forma.eld=
+  lo verifica.
+- *Maiuscolo solo per i gruppi*, piccolo e spaziato (=.lead__group=): mai per enfasi.
+
+* Dove si caricano
+
+=ocra.css= importa le tre famiglie da Google Fonts, nei pesi che la scala usa: Alegreya 400, 700,
+800 e corsivo 400; Alegreya Sans 500 e 700; IBM Plex Mono 400, 600 e corsivo 400. Se non si
+caricano, ciascuna pila ricade su un carattere di sistema della stessa specie (Iowan Old Style,
+Gill Sans, Menlo).

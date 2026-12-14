@@ -1,0 +1,26 @@
+#+TITLE: Emacs
+#+SUBTITLE: Due temi, ocra e ocra-scura, fatti da una tabella che dice quale ruolo colora ogni faccia; e ocra-lisp, che porta i ruoli nei modi Lisp che non li conoscono.
+
+* Usarlo
+
+#+begin_src emacs-lisp
+(require 'ocra-theme)
+(ocra-theme-activate (ocra-theme-variant-at-startup))   ; chiaro o scuro, come lo stato dice
+(keymap-global-set "C-z o" #'ocra-theme-toggle)
+(require 'ocra-lisp)
+(ocra-lisp-setup)
+(setq treesit-font-lock-level 4)
+#+end_src
+
+=ocra-theme-variant-at-startup= legge =$XDG_STATE_HOME/ocra/mode=: un file con =light= o =dark=,
+lo stesso che tengono d'occhio il terminale e tmux. Chi cambia tema lo scrive lì.
+
+Con Nix, il pacchetto è =ocra.lib.emacsPackage epkgs=, per qualunque Emacs; vedi [[file:nix.org][Nix]].
+
+* La tabella
+
+Ogni riga è una faccia di Emacs: il ruolo del testo, quello del fondo, lo stile. È la stessa
+tabella che Ocra tiene per Neovim, con i nomi di Emacs. Per cambiare un colore si cambia una riga,
+non il codice. =(ansi N)= è uno dei sedici colori del terminale.
+
+#+OCRA: facce-emacs

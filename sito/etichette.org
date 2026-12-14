@@ -1,0 +1,31 @@
+#+TITLE: Badge e chip
+#+SUBTITLE: Un badge si legge ed è squadrato; un chip si preme ed è tondo. La stessa etichetta cambia forma quando comincia a fare qualcosa.
+
+#+begin_export ocra
+<p>
+  <span class="badge">Emacs Lisp</span>
+  <span class="badge">Nix</span>
+  <span class="badge badge--success">passato</span>
+  <span class="badge badge--error">fallito</span>
+</p>
+<p class="row">
+  <button class="chip" type="button" aria-pressed="true">Emacs Lisp</button>
+  <button class="chip" type="button" aria-pressed="false">Nix</button>
+  <button class="chip" type="button" aria-pressed="false">Racket</button>
+</p>
+#+end_export
+
+* Badge
+
+=.badge= è una parola su =surface-sunken=, in =--type-caption=, squadrata: una specie, uno stato.
+Le varianti di esito sono =on-primary= su =cinabro= o =terraverde=, e la parola è già l'esito.
+
+* Chip
+
+=.chip= è un pulsante piccolo e tondo, con un bordo d'inchiostro: un filtro, una scelta tra
+tante. Scelto, porta =aria-pressed="true"= e prende il fondo =primary=.
+
+* Le regole
+
+- Se si preme, è tondo. Se non si preme, non è tondo.
+- Un chip è un =<button>=, con =aria-pressed=; un badge è un =<span>=.

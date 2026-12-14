@@ -1,0 +1,66 @@
+#+TITLE: Colore
+#+SUBTITLE: Ruoli, non tinte. Un componente non chiede «un giallo»: chiede la superficie su cui sta e l'inchiostro con cui si legge. Il ruolo ha un valore in ciascun tema.
+
+#+OCRA: tavolozza
+
+* Ruoli e pigmenti
+
+Ocra ha due specie di colori. I *ruoli* dicono a che cosa serve un colore (=surface=, =ink=,
+=syn-apply=) e cambiano valore col tema: =ink= è nero di vite su Ocra e intonaco su Ocra Scura. I
+*pigmenti* sono la materia (=ocra=, =ocra-pastello=, =ocra-terra=, =nero=) e restano uguali nei
+due temi: servono a disegnare, a un marchio, a un campo di colore, mai al testo corrente.
+
+Un componente usa i ruoli. Se un ruolo manca, si aggiunge a =ocra.eld= con il suo uso e i suoi
+due valori, e il test del contrasto lo misura; non si scrive un esadecimale in un foglio di stile.
+
+Accanto a ogni inchiostro, nelle tabelle, c'è il suo contrasto con la superficie su cui si legge
+(=on-primary= su =primary=, gli altri su =surface=) e il livello WCAG che raggiunge.
+
+#+OCRA: gruppo-colori grounds
+#+OCRA: gruppo-colori texts
+#+OCRA: gruppo-colori fields
+#+OCRA: gruppo-colori outcomes
+#+OCRA: gruppo-colori code
+#+OCRA: gruppo-colori pigments
+
+* Il contrasto, misurato
+
+Ogni inchiostro, su ogni superficie, nei due temi. Le cifre sono il rapporto di contrasto WCAG 2:
+4,5 è la soglia per il testo corrente (AA), 7 quella più severa (AAA). Una cella barrata sarebbe
+un accostamento che non legge: non ce ne sono sulle tre superfici della pagina, e il test che lo
+verifica non lascerebbe passare un colore che ne creasse una.
+
+#+OCRA: contrasto-sommario
+#+OCRA: contrasto light
+#+OCRA: contrasto dark
+
+Su =surface-lead= gli inchiostri del codice leggono anch'essi, ma la superficie che guida non
+porta codice: vi stanno =ink=, =ink-muted= e i collegamenti in =syn-apply=. Su
+=surface-lead-strong=, che segna il posto corrente, va solo =ink=: =ink-muted= vi scende a 4,3:1
+nello scuro.
+
+* Le regole
+
+- *Un colore per ogni cosa, e una cosa per ogni colore.* =syn-apply= è ciò che si applica: nel
+  codice l'operatore, nell'interfaccia il collegamento. Non si usa per decorare.
+- *L'ocra è un campo, non un testo.* Su Ocra chiara il pigmento =ocra= è un fondo (la selezione,
+  un marchio di 24 px o più): come testo non legge.
+- *La selezione è ocra, la ricerca è verde.* Due campi diversi sotto lo stesso inchiostro, così
+  ciò che si è scelto e ciò che si è trovato non si confondono mai.
+- *Gli esiti hanno una parola.* =cinabro= e =terraverde= accompagnano /Errore/ e /Fatto/, non li
+  sostituiscono.
+- *Il secondo colore guida.* =surface-lead=, un blu di Prussia schiarito, è ciò che sta accanto
+  alla pagina: la navigazione, una barra, la testa di una tabella. Non è un livello sopra.
+
+* Nel codice
+
+#+begin_src emacs-lisp
+(ocra-color 'ink 'dark)               ; "#efe0b4"
+(ocra-color 'syn-apply 'light)        ; "#2b5582"
+(assq 'cinabro ocra-colors)           ; (cinabro "#9a3220" "#ee8f78" "Error, always with a word.")
+#+end_src
+
+#+begin_src css
+.nota { background: var(--surface-raised); color: var(--ink); }
+.nota a { color: var(--syn-apply); }
+#+end_src

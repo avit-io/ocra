@@ -1,0 +1,39 @@
+#+TITLE: Schede
+#+SUBTITLE: Una scheda si legge: è un campo squadrato, un livello sopra la pagina, che tiene insieme una cosa sola.
+
+#+begin_export ocra
+<div class="card">
+  <h3 class="card__title">sinopia</h3>
+  <p class="card__meta">Emacs Lisp · aggiornato oggi</p>
+  <p>Emacs Lisp letto per le sue vie d'ingresso e d'uscita, con le leggi come test.</p>
+  <div class="card__actions">
+    <a class="btn btn--quiet btn--compact" href="#">Apri</a>
+    <button class="btn btn--text btn--compact" type="button">Copia l'indirizzo</button>
+  </div>
+</div>
+#+end_export
+
+* Anatomia
+
+- =.card= :: =surface-raised=, =radius-0=, =space-6= dentro, =space-4= tra le parti, al più 28
+  em di larghezza.
+- =.card__title= :: =--type-subtitle=.
+- =.card__meta= :: =--type-caption= in =ink-muted=: chi, quando, di che specie.
+- =.card__actions= :: in fondo, pulsanti compatti; la prima azione, se c'è, è a sinistra.
+
+* Le varianti
+
+#+begin_export ocra
+<div class="row" style="align-items: stretch">
+  <div class="card card--lead"><p class="card__title">Guida</p><p class="card__meta">card--lead: ciò che orienta</p></div>
+  <div class="card card--sunken"><p class="card__title">Incassata</p><p class="card__meta">card--sunken: dentro un'altra superficie</p></div>
+</div>
+#+end_export
+
+* Le regole
+
+- Una scheda, una cosa. Se ne tiene due, sono due schede.
+- Non si annida una scheda in una scheda: dentro una superficie già alzata si usa
+  =card--sunken=, o lo spazio.
+- Una scheda intera non è un pulsante. Se tutta la scheda porta altrove, il titolo è il
+  collegamento.

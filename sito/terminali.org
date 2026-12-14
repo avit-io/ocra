@@ -1,0 +1,61 @@
+#+TITLE: Terminali e tmux
+#+SUBTITLE: Sedici colori per il terminale, gli stessi in Ghostty, WezTerm, tmux, nei buffer di compilazione di Emacs e in Neovim.
+
+#+OCRA: ansi
+
+* I sedici colori
+
+Un terminale vuole sedici colori e Ocra ha quattro tinte: il blu, il magenta e il ciano sono terre
+spente. Ogni colore legge almeno 4,5:1 sul fondo, tranne il nero sul fondo scuro, che per
+convenzione è il fondo. Sul fondo chiaro i brillanti sono più scuri, non più chiari: brillante
+vuol dire enfasi.
+
+* Ghostty
+
+#+begin_src sh
+cp "result/share/ocra/ghostty/themes/Ocra Scura" ~/.config/ghostty/themes/
+#+end_src
+
+#+begin_src toml
+theme = "light:Ocra,dark:Ocra Scura"
+#+end_src
+
+#+OCRA: estratto "ghostty" 6 text
+
+* WezTerm
+
+#+begin_src lua
+config.color_scheme = "Ocra Scura"   -- colors/Ocra Scura.toml accanto a wezterm.lua
+#+end_src
+
+* tmux
+
+#+begin_src sh
+source-file ~/.nix-profile/share/ocra/tmux/ocra.conf   # o ocra-light.conf
+#+end_src
+
+=ocra.conf= dà i colori come opzioni (=@ocra-ink=, =@ocra-muted=, =@ocra-accent=…), da usare nei
+formati della barra, e gli stili della barra, della selezione e dei messaggi.
+
+#+OCRA: estratto "tmux" 12 text
+
+* Il terminale che gira
+
+=osc= scrive le sequenze che ricolorano il terminale aperto, senza toccarne la configurazione:
+Ghostty e WezTerm obbediscono. È ciò che serve per passare da Ocra a Ocra Scura in un colpo.
+
+#+begin_src sh
+emacs --batch -Q -L lisp -l ocra -f ocra-batch osc-light; echo light > ~/.local/state/ocra/mode
+#+end_src
+
+* Ventiquattro bit
+
+I colori di Ocra sono terre vicine tra loro: arrotondati alla tavolozza di 256 colori si
+confondono. Emacs e Neovim dentro tmux hanno bisogno del colore a 24 bit:
+
+#+begin_src sh
+set -as terminal-features ",*:RGB"     # in tmux.conf
+export COLORTERM=truecolor             # nell'ambiente
+#+end_src
+
+In Emacs, =(display-color-cells)= deve dire 16777216.

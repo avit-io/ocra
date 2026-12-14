@@ -1,0 +1,23 @@
+#+TITLE: Claude Code
+#+SUBTITLE: Un tema per Claude Code, chiaro e scuro: ocra tenue e nero per il testo nel chiaro, ocra nel buio e il pastello per il testo nello scuro.
+
+* Usarlo
+
+#+begin_src sh
+emacs --batch -Q -L lisp -l ocra -f ocra-batch claude      > ~/.claude/themes/ocra.json
+emacs --batch -Q -L lisp -l ocra -f ocra-batch claude-dark > ~/.claude/themes/ocra-scura.json
+#+end_src
+
+Poi, in =~/.claude/settings.json=, ="theme": "custom:ocra"= o ="custom:ocra-scura"=. Con
+home-manager, =programs.ocra.enable= mette i due file al loro posto.
+
+* Le chiavi
+
+Le righe del diff sono tinte di =terraverde= e =cinabro= sul fondo, e l'inchiostro vi legge a 7:1
+o più. Le chiavi che il tema non nomina tengono il colore della base. Il test misura il testo sui
+fondi dei messaggi e delle righe di diff.
+
+#+OCRA: claude
+
+Queste chiavi sono ancora esadecimali scritti, non ruoli: dove coincidono con un ruolo
+(=cinabro=, =terraverde=, =syn-apply=) andrebbero nominate. È un debito segnato nel codice.

@@ -1,0 +1,54 @@
+#+TITLE: Nix
+#+SUBTITLE: Ocra è un flake: le uscite già scritte, il pacchetto di Emacs, un overlay, un modulo per home-manager, questo sito.
+
+* Prenderlo
+
+#+begin_src nix
+inputs.ocra.url = "github:avit-io/ocra";
+#+end_src
+
+| Uscita del flake              | Che cos'è                                                |
+|-------------------------------+----------------------------------------------------------|
+| =packages.default=            | ogni uscita, scritta, in =share/ocra/=                    |
+| =packages.emacs=              | il pacchetto di Emacs                                    |
+| =packages.site=               | questo sito                                              |
+| =lib.emacsPackage epkgs=      | il pacchetto, per l'insieme di pacchetti di qualunque Emacs |
+| =overlays.default=            | =pkgs.ocra=, ed =epkgs.ocra= in ogni Emacs               |
+| =homeManagerModules.default=  | =programs.ocra=                                          |
+
+* Emacs
+
+#+begin_src nix
+emacs.pkgs.withPackages (epkgs: [ (ocra.lib.emacsPackage epkgs) ])
+#+end_src
+
+* home-manager
+
+#+begin_src nix
+imports = [ ocra.homeManagerModules.default ];
+programs.ocra = {
+  enable = true;
+  variant = "dark";    # o "light"
+};
+#+end_src
+
+Mette i temi di Neovim, Ghostty, WezTerm e Claude Code dove ciascuno li cerca; se tmux ed Emacs
+sono gestiti da home-manager, fa leggere i colori a tmux e dà il pacchetto a Emacs.
+
+| Opzione                  | Predefinito                        |
+|--------------------------+------------------------------------|
+| =programs.ocra.files=    | =true=                             |
+| =programs.ocra.tmux=     | =config.programs.tmux.enable=      |
+| =programs.ocra.emacs=    | =config.programs.emacs.enable=     |
+
+* Un sito in Ocra
+
+Chi costruisce un sito prende i sorgenti, non il flake, e scrive =ocra.css= con Emacs:
+
+#+begin_src nix
+inputs.ocra = { url = "github:avit-io/ocra"; flake = false; };
+# …
+emacs --batch -Q -L ${ocra}/lisp -l ocra -f ocra-batch css > ocra.css
+#+end_src
+
+Senza Nix, un clone accanto: =OCRA ?= ../ocra/lisp=.

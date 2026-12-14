@@ -1,0 +1,59 @@
+#+TITLE: Campi
+#+SUBTITLE: Dove si scrive: un campo è un livello sotto la pagina, con un bordo d'inchiostro e gli angoli appena arrotondati. L'etichetta sta sopra, sempre visibile.
+
+#+begin_export ocra
+<div class="field">
+  <label for="{{id}}-nome">Nome del progetto</label>
+  <input id="{{id}}-nome" type="text" placeholder="affresco">
+  <p class="field__help">Lettere minuscole e trattini.</p>
+</div>
+#+end_export
+
+* Anatomia
+
+- =.field= :: la colonna che tiene insieme etichetta, campo, aiuto ed errore, a =space-1= l'uno
+  dall'altro.
+- =label= :: =--type-label=, in =ink=. Sempre sopra, mai dentro il campo.
+- =input=, =textarea=, =select= :: fondo =surface-sunken=, bordo =border-1= in =ink=, raggio
+  =radius-1=. Il testo è =--type-label=; in un'area di testo è =--type-code=, perché vi si scrive
+  spesso codice.
+- =.field__help= :: =--type-caption= in =ink-muted=: che cosa ci va, non come si chiama.
+- =.field__error= :: =--type-caption= in =cinabro=, preceduta dalla parola /Errore/.
+
+* L'errore
+
+Un campo che non va ha il bordo raddoppiato in =cinabro=, all'interno così da non spostarsi, e
+sotto la parola /Errore/ con il perché. Il campo porta =aria-invalid="true"= e
+=aria-describedby= verso il messaggio.
+
+#+begin_export ocra
+<div class="field field--error">
+  <label for="{{id}}-porta">Porta</label>
+  <input id="{{id}}-porta" type="text" value="80a" aria-invalid="true" aria-describedby="{{id}}-porta-err">
+  <p class="field__error" id="{{id}}-porta-err">la porta è un numero tra 1 e 65535.</p>
+</div>
+#+end_export
+
+* Le altre specie
+
+#+begin_export ocra
+<div class="field">
+  <label for="{{id}}-tema">Tema</label>
+  <select id="{{id}}-tema"><option>Ocra Scura</option><option>Ocra</option></select>
+</div>
+<div class="field" style="margin-top: var(--space-4)">
+  <label for="{{id}}-nota">Nota</label>
+  <textarea id="{{id}}-nota">(message "ciao")</textarea>
+</div>
+<p class="row" style="margin-top: var(--space-4)">
+  <label><input type="checkbox" checked> Ricorda la scelta</label>
+</p>
+#+end_export
+
+* Le regole
+
+- L'etichetta dice che cosa è, l'aiuto che cosa ci va. Il segnaposto è un esempio, non
+  un'etichetta: sparisce appena si scrive.
+- L'errore dice il perché e, se si può, come rimediare: /la porta è un numero tra 1 e 65535/,
+  non /valore non valido/.
+- Un campo si valida quando lo si lascia, non a ogni tasto.

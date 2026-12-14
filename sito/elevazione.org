@@ -1,0 +1,33 @@
+#+TITLE: Elevazione
+#+SUBTITLE: La profondità è tono, mai ombra. Una superficie sale schiarendosi, scende scurendosi; ciò che guida sta accanto, nel secondo colore.
+
+#+OCRA: elevazione
+
+* Quattro superfici
+
+L'intonaco è piatto, e Ocra lo è con lui. Al posto delle ombre portate, ogni livello ha il suo
+tono: =surface-sunken= sotto la pagina (dove si scrive, il codice), =surface= la pagina,
+=surface-raised= sopra (una scheda, un menu, un dialogo, la riga corrente in un editor).
+=surface-lead= non è sopra né sotto: è accanto, la superficie di ciò che guida.
+
+Nel tema scuro salire vuol dire scaldarsi verso l'ocra, non schiarire verso il grigio: la terra
+bruciata resta terra.
+
+* Le regole
+
+- *Un livello per volta.* Una scheda dentro una scheda non sale di un altro tono: si separa con lo
+  spazio, o diventa =surface-sunken=.
+- *Il dialogo è =surface-raised= con un bordo d'inchiostro*, e sotto la pagina si vela del suo
+  stesso colore: nessun nero trasparente.
+- *Nessuna =box-shadow= di profondità.* L'unico uso di =box-shadow= in =ocra.css= è il bordo
+  raddoppiato di un campo in errore: una linea, non un'ombra.
+
+#+begin_export ocra
+<div style="background: var(--surface-sunken); padding: var(--space-4)">
+  <p class="type-caption" style="margin: 0 0 var(--space-2)">surface-sunken</p>
+  <div style="background: var(--surface); padding: var(--space-4)">
+    <p class="type-caption" style="margin: 0 0 var(--space-2)">surface</p>
+    <div class="card" style="max-width: none"><p class="card__title">surface-raised</p></div>
+  </div>
+</div>
+#+end_export

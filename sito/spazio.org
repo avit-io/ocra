@@ -1,0 +1,39 @@
+#+TITLE: Spazio e griglia
+#+SUBTITLE: Quattro pixel sono l'unità. Ogni spazio ha per nome il suo multiplo: space-4 è 16 px, space-10 è 40.
+
+* La scala
+
+#+OCRA: spazi
+
+Il nome è il multiplo di quattro, non un indice: chi legge =space-6= sa che sono 24 px senza
+cercarlo, e Tailwind, con =--spacing: 4px=, chiama le stesse misure con gli stessi numeri
+(=p-6= è =space-6=).
+
+* La griglia
+
+Le righe del corpo sono alte 32, le etichette 24, le didascalie 20, il codice 24: tutte
+multipli di quattro, come gli spazi. Le righe chiare qui sotto battono gli 8 px.
+
+#+OCRA: griglia
+
+* Le regole
+
+- *Dentro un controllo, poco; tra i gruppi, molto.* Lo spazio dice che cosa sta insieme: 4 tra
+  un'icona e la sua etichetta, 8 tra due pulsanti, 32 tra due gruppi di una sezione, 48 tra le
+  parti di una pagina.
+- *Un margine solo, quello sotto.* Paragrafi, tabelle e figure lasciano spazio dopo di sé, non
+  prima: i margini non si sommano in modi diversi a seconda dell'ordine.
+- *Il bordo dello schermo è =space-4= sul telefono*, e la colonna di lettura sta nella sua
+  misura sullo schermo largo.
+
+* Gli schermi
+
+#+begin_src lisp-data
+(breakpoint-small "600px"  "Below here gutters are space-4 and rows wrap.")
+(breakpoint-wide  "1000px" "From here the rail sits beside the page.")
+(rail             "16em"   "The navigation beside the page, on a wide screen.")
+(measure          "40em"   "The reading column: about 70 characters of body.")
+#+end_src
+
+Due soglie, non di più. Sotto i 600 px le righe di controlli vanno a capo e le figure doppie
+si impilano; dai 1000 px la navigazione sta accanto alla pagina invece che sopra.

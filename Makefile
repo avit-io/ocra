@@ -1,9 +1,10 @@
 # Ocra: the palette, what it writes, and the Emacs themes. Everything runs in Emacs.
 #
 #   make            compile lisp/ (no warning let through) and run the tests
-#   make test       the contrast, the outputs, the themes, the Lisp roles
+#   make test       the contrast, the outputs, the themes, the Lisp roles, the site built and read
 #   make out        every output, written in _build/share/ocra (what the package carries)
 #   make ocra O=css one output on stdout (css, tmux, nvim, …: `make ocra O=?' lists them)
+#   make site       the site, in _build/site
 
 EMACS ?= emacs
 BATCH  = $(EMACS) --batch -Q -L lisp
@@ -19,7 +20,7 @@ lisp/%.elc: lisp/%.el
 	@$(BATCH) --eval '(setq byte-compile-error-on-warn t load-prefer-newer t)' -f batch-byte-compile $<
 
 test: compile
-	$(BATCH) -l test/ocra-test.el -f ert-run-tests-batch-and-exit
+	$(BATCH) -l test/ocra-test.el -l test/sito-test.el -f ert-run-tests-batch-and-exit
 
 ocra:
 	@$(BATCH) -l ocra -f ocra-batch $(O)
@@ -49,4 +50,8 @@ out:
 clean:
 	rm -rf _build lisp/*.elc
 
-.PHONY: all compile test ocra out clean
+.PHONY: all compile test ocra out site clean
+
+# The site, in _build/site: the pages of sito/, with every figure computed from the data.
+site: compile
+	$(BATCH) -l tools/sito.el -f ocra-sito-build

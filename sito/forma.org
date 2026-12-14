@@ -1,0 +1,42 @@
+#+TITLE: Forma
+#+SUBTITLE: Quadrato si legge, tondo si preme, appena arrotondato si scrive. La forma di una cosa dice che cosa fa, prima del suo colore e della sua etichetta.
+
+#+OCRA: forme
+
+* Eval e apply
+
+Nel valutatore di Lisp ci sono due mosse: valutare un'espressione (/eval/) e applicare una
+funzione ai suoi argomenti (/apply/). Ocra ne fa due forme. Ciò che si valuta, che si legge, è un
+campo squadrato: la pagina, una scheda, un blocco di codice, una tabella. Ciò che si applica, che
+si preme, ha le estremità tonde di una parentesi: un pulsante, un chip che filtra.
+
+Tra le due c'è il campo dove si scrive, con un raggio di tre pixel: non si preme, ma nemmeno
+solo si legge.
+
+#+begin_export ocra
+<div class="row">
+  <div class="card"><p class="card__title">Una scheda</p><p class="card__meta">si legge: squadrata</p></div>
+</div>
+<div class="row" style="margin-top: var(--space-4)">
+  <input type="text" value="si scrive" aria-label="Esempio di campo">
+  <button class="btn" type="button">Si preme</button>
+</div>
+#+end_export
+
+* I bordi
+
+| Token      | Valore | Dove                                         |
+|------------+--------+----------------------------------------------|
+| =border-1= | 1 px   | Il bordo di un controllo, in inchiostro.     |
+| =border-2= | 2 px   | Il bordo di un pulsante, la riga di un titolo, l'anello del fuoco. |
+
+Un bordo è inchiostro, non un grigio: =ink= per i controlli, =line= (inchiostro trasparente) per
+le righe decorative tra le file di una tabella.
+
+* Le regole
+
+- *Tondo vuol dire che si applica.* Un'etichetta che non fa niente quando la si preme è
+  squadrata (un /badge/); se diventa un filtro, diventa tonda (un /chip/).
+- *Nessun raggio intermedio.* Zero, tre pixel, tutto tondo: tre forme, non una scala.
+- *Ciò che non si può premere rompe il bordo.* Un pulsante inerte ha il bordo tratteggiato, oltre
+  al colore attenuato: la forma lo dice anche a chi non vede il colore.

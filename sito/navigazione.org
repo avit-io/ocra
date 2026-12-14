@@ -1,0 +1,55 @@
+#+TITLE: Navigazione
+#+SUBTITLE: Ciò che guida sta accanto alla pagina, non sopra: nel secondo colore, il blu di Prussia schiarito di surface-lead.
+
+* La guida laterale
+
+La navigazione di questo sito è =.lead=: gruppi in maiuscolo piccolo, voci in =--type-label=, la
+voce corrente su =surface-lead-strong= con un filo d'inchiostro a sinistra e =aria-current="page"=.
+
+#+begin_export ocra
+<nav class="lead" aria-label="Esempio" style="padding-bottom: var(--space-2)">
+  <p class="lead__group" style="margin: 0">Fondamenta</p>
+  <ul>
+    <li><a href="#">Colore</a></li>
+    <li><a href="#" aria-current="page">Tipografia</a></li>
+    <li><a href="#">Spazio e griglia</a></li>
+  </ul>
+</nav>
+#+end_export
+
+* La barra
+
+=.bar= è la riga in cima: il nome, poi lo spazio, poi le azioni della pagina in pulsanti
+compatti. Sotto, un filo di =surface-lead-strong=.
+
+#+begin_export ocra
+<header class="bar">
+  <strong>sinopia</strong>
+  <span style="flex: 1"></span>
+  <button class="btn btn--quiet btn--compact" type="button">Tema</button>
+</header>
+#+end_export
+
+* Le schede di una vista
+
+=.tabs= divide una vista in parti dello stesso livello. La corrente è inchiostro con un filo
+sotto; le altre =ink-muted=.
+
+#+begin_export ocra
+<ul class="tabs">
+  <li><a href="#" aria-selected="true">Sorgente</a></li>
+  <li><a href="#">Test</a></li>
+  <li><a href="#">Libro</a></li>
+</ul>
+#+end_export
+
+* I collegamenti
+
+Un collegamento è =syn-apply= e sottolineato: il colore dice /si applica/, la sottolineatura
+lo dice anche a chi non vede il colore. Sotto il puntatore la linea si ispessisce.
+
+* Le regole
+
+- La voce corrente si riconosce dalla forma (il filo, il grassetto), non solo dal fondo.
+- Su =surface-lead-strong= va solo =ink=.
+- Sul telefono la guida sta sopra la pagina, chiusa in un =<details>=; dai 1000 px sta accanto.

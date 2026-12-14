@@ -1,0 +1,63 @@
+#+TITLE: Principi
+#+SUBTITLE: Poche regole, prese sul serio. Ogni componente, ogni colore e ogni uscita ne discende; dove un caso non torna, si cambia il caso, non la regola.
+
+* Il codice è ciò che il valutatore ne fa
+
+Un'espressione si valuta: o è un valore, e valuta a sé, o è un'applicazione, e qualcosa si
+applica a qualcos'altro. Ocra colora queste due cose, e la struttura che le tiene insieme. È il
+punto di vista di =eval= e =apply=: chi legge vede che cosa succederà, non di che specie è una
+parola. Lo stesso principio sceglie le forme e i colori dell'interfaccia: ciò che si legge è
+un campo, ciò che si preme è un'azione.
+
+* Due pigmenti, due temi, un linguaggio
+
+I due temi non sono uno il negativo dell'altro. Ocra, chiara, è inchiostro di nero di vite
+sull'intonaco. Ocra Scura è terra bruciata e d'ombra, con l'intonaco che diventa inchiostro:
+non nero, ma la stessa terra di notte. Ogni ruolo ha un valore in ciascuno dei due, scelto
+perché legga, non per simmetria.
+
+* La forma dice che cosa fa una cosa
+
+- *Quadrato*: /eval/. Si legge. Le schede, il codice, le tabelle, la pagina.
+- *Tondo*: /apply/. Si preme. I pulsanti e i chip, con le estremità di una parentesi.
+- *Appena arrotondato*: si scrive. I campi.
+
+Una forma non si sceglie per gusto: se un oggetto tondo non fa niente quando lo si preme, il
+linguaggio mente.
+
+* La profondità è tono, mai ombra
+
+Una superficie sale di un livello schiarendosi (nel chiaro) o scaldandosi (nello scuro), scende
+di uno scurendosi. Nessuna ombra portata: l'affresco è piatto, e la profondità che serve la dà il
+colore. Vedi [[file:elevazione.org][Elevazione]].
+
+* Il colore non parla mai da solo
+
+Un errore ha la parola /Errore/; un collegamento è sottolineato; uno stato ha una forma. Il
+colore conferma ciò che una parola o una forma già dicono, così chi non distingue il rosso dal
+verde legge lo stesso. Vedi [[file:esiti.org][Esiti]].
+
+* Il contrasto si misura
+
+Ogni inchiostro legge almeno 4,5:1 su ogni superficie su cui si posa, nei due temi. Non è un
+proposito: è un test (=test/ocra-test.el=), che fallisce se un colore cambia e smette di
+leggere. Quando un accostamento non passa, non si usa: per questo su =surface-lead-strong= va
+solo =ink=.
+
+* Quattro pixel
+
+Ogni misura è un multiplo di quattro: le altezze di riga, gli spazi, i lati di un controllo.
+Testo e scatole stanno sulla stessa griglia, e una scheda accanto a un paragrafo cade sulla
+stessa riga.
+
+* Niente si muove da solo
+
+Il movimento mostra la causa di un cambiamento, breve. Uno stato cambia in 120 ms, un luogo in
+200; nulla si anima per attirare lo sguardo, e per chi ha chiesto al sistema meno movimento non
+si muove niente.
+
+* Una fonte
+
+Il linguaggio sta in due file di dati. Il foglio di stile, i token, i temi degli editor e dei
+terminali, questo sito, sono scritti da lì, mai copiati. Se un colore cambia, cambia ovunque al
+prossimo build; se qualcosa è scritto a mano, è un debito, ed è segnato come tale.

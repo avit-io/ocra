@@ -64,6 +64,17 @@ border, elevation, motion, layout.")
 
 (defconst ocra-font-url "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;0,800;1,400&family=Alegreya+Sans:wght@500;700&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap")
 
+;;;; A row's usage, in English for the code, in Italian for the site
+
+(defun ocra-usage (row &optional lang)
+  "The usage of ROW, a row of ocra.eld or ocra-forma.eld, in LANG.
+LANG `it' is the :it text, if the row has one; otherwise the English,
+the last string before it."
+  (let ((tail (memq :it row)))
+    (if (and (eq lang 'it) tail)
+        (cadr tail)
+      (car (last (seq-filter #'stringp (seq-take row (- (length row) (length tail)))))))))
+
 ;;;; A theme is `light' or `dark'
 
 (defun ocra--pick (row theme)
@@ -119,7 +130,9 @@ It reads tokens and names no colour."
    ":root{color-scheme:light;" (ocra--decls 'light) ";" (ocra--form-decls) "}\n"
    "@media (prefers-color-scheme: dark){:root:not([data-theme=\"light\"]){color-scheme:dark;"
    (ocra--decls 'dark) "}}\n"
-   ":root[data-theme=\"dark\"]{color-scheme:dark;" (ocra--decls 'dark) "}\n"
+   ;; data-theme on any element: the page, or a panel that wears the other theme
+   "[data-theme=\"light\"]{color-scheme:light;" (ocra--decls 'light) "}\n"
+   "[data-theme=\"dark\"]{color-scheme:dark;" (ocra--decls 'dark) "}\n"
    (ocra-components)))
 
 ;;;; tailwind: the utilities read the variables, so the themes switch by themselves
@@ -192,7 +205,7 @@ The components are sRGB in 0..1, rounded to 4 places."
                          (ocra-forma 'family))))
     ("type"
      ,@(mapcar (lambda (r)
-                 (pcase-let ((`(,name ,family ,size ,line ,weight ,_ ,usage) r))
+                 (pcase-let ((`(,name ,family ,size ,line ,weight . ,_) r) (usage (ocra-usage r)))
                    (cons (symbol-name name)
                          (ocra--token "typography"
                                       `(("fontFamily" . ,(format "{font.family.%s}" family))

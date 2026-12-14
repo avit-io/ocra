@@ -1,0 +1,30 @@
+#+TITLE: Accessibilità
+#+SUBTITLE: Non un capitolo a parte: le regole di Ocra sono scritte perché chiunque legga. Ma qui sono tutte insieme, con ciò che le verifica.
+
+#+OCRA: contrasto-sommario
+
+* Ciò che è verificato a ogni modifica
+
+=test/ocra-test.el= gira a ogni =make test= e a ogni =nix flake check=:
+
+- ogni inchiostro legge almeno 4,5:1 su =surface=, =surface-raised= e =surface-sunken=, nei due
+  temi;
+- =on-primary= su =primary=, =ink= sulla selezione e sulla ricerca, il testo dei pulsanti
+  sotto il puntatore e premuti, il testo dei badge di esito;
+- i sedici colori ANSI sul fondo del terminale, e il testo di Claude Code sui suoi fondi;
+- ogni spazio e ogni altezza di riga è un multiplo di quattro, nessuno stile scende sotto i 13
+  px;
+- i componenti leggono solo token: nessun colore e nessun pixel scritti a mano.
+
+* Ciò che è una regola di scrittura
+
+- *Il colore non parla da solo.* Un esito ha una parola, un collegamento è sottolineato, un
+  pulsante inerte rompe il bordo. Vedi [[file:esiti.org][Esiti]].
+- *Il fuoco si vede sempre.* Un anello di 2 px in =focus=, staccato di 2 px dal controllo, su
+  ogni elemento che lo riceve; mai =outline: none= senza un sostituto.
+- *Le aree da premere sono alte almeno 40 px* (24 di riga, 8 sopra e 8 sotto, 2 di bordo per
+  lato): il pulsante compatto è per le barre degli strumenti, non per il telefono.
+- *Le etichette stanno sopra i campi*, sempre visibili: il segnaposto non è un'etichetta.
+- *Per chi chiede meno movimento*, nessuna transizione.
+- *Una pagina si salta*: il primo elemento è un collegamento «Vai al contenuto», visibile al
+  fuoco.

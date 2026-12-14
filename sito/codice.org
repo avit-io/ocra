@@ -1,0 +1,60 @@
+#+TITLE: Il codice
+#+SUBTITLE: Un valore valuta a sé, un'applicazione applica, la struttura tiene insieme. Ocra colora queste tre cose: chi legge vede che cosa farà il valutatore, non di che specie è una parola.
+
+* I ruoli
+
+#+OCRA: ruoli-codice
+
+Pochi colori, di proposito. La struttura si distingue per il peso, non per una tinta: =defun=,
+=let=, =when= sono inchiostro in grassetto. Le parentesi fanno un passo indietro, come piace a
+Lisp. Ciò che si applica è blu di Prussia; dove una funzione nasce, nella sua definizione, è blu
+in grassetto. Un valore, che sia una stringa, un numero o un dato quotato, è terra verde.
+
+* Così, in Emacs Lisp
+
+Questo blocco è colorato da Emacs stesso mentre il sito si costruisce, con =emacs-lisp-mode=, lo
+strato =ocra-lisp-mode= e la tabella delle facce di =ocra-theme.el=: è ciò che si vede
+nell'editor.
+
+#+begin_src emacs-lisp
+(defun ocra-theme-activate (variant)
+  "Turn on the Ocra theme in the VARIANT `light' or `dark'."
+  (interactive (list (intern (completing-read "Ocra: " '("dark" "light") nil t))))
+  (mapc #'disable-theme custom-enabled-themes)   ; i temi si sommano: prima si spengono
+  (enable-theme (ocra-theme--define variant))
+  (setq ocra-theme-variant variant))
+#+end_src
+
+=mapc= e =enable-theme= si applicano: blu. ='("dark" "light")= è un dato quotato, e la sua testa
+non è una chiamata: resta inchiostro, le stringhe dentro sono valori. =#'disable-theme= è una
+funzione nominata come valore. =interactive= e =defun= sono struttura.
+
+* Perché serve ocra-lisp
+
+=emacs-lisp-mode= da solo non ha una faccia per una chiamata, né per una parentesi, né per un
+numero, e conosce solo le macro della sua lista: in un file di Emacs Lisp quattro caratteri di
+codice su cinque restano inchiostro. =ocra-lisp-mode= aggiunge ciò che manca, dopo le regole del
+modo e mai sopra. I modi tree-sitter i ruoli li sanno già, ma li dicono solo a
+=treesit-font-lock-level= 4: il valore predefinito, 3, lascia le chiamate in inchiostro.
+
+#+begin_src emacs-lisp
+(require 'ocra-lisp)
+(ocra-lisp-setup)                     ; Emacs Lisp, Scheme, Racket
+(setq treesit-font-lock-level 4)      ; Go, Haskell, Nix, Gleam: chiamate e parentesi
+#+end_src
+
+* In un terminale che ha solo sedici colori
+
+Un editor di riga, un REPL nel terminale, non può dire un esadecimale: dice un colore ANSI. Ocra
+assegna a ogni ruolo un posto della tavolozza ANSI (=ocra-ansi-roles=), così anche lì il valore
+è verde e l'applicazione è blu. Gli identificatori sono l'inchiostro del terminale.
+
+| Ruolo         | ANSI      |
+|---------------+-----------|
+| =syn-value=   | 2 verde   |
+| =syn-apply=   | 4 blu     |
+| =syn-type=    | 6 ciano   |
+| =syn-special= | 3 giallo  |
+| =syn-paren=   | 7 bianco  |
+| =syn-comment= | 7 bianco  |
+| =cinabro=     | 1 rosso   |

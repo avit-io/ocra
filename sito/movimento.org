@@ -1,0 +1,25 @@
+#+TITLE: Movimento
+#+SUBTITLE: Niente si muove da solo. Il movimento mostra la causa di un cambiamento, ed è breve: 120 ms per uno stato, 200 per un luogo.
+
+#+OCRA: movimento
+
+Passa sopra una curva per vedere un punto percorrerla, rallentato quattro volte.
+
+* Le regole
+
+- *Uno stato cambia in fretta.* Il passaggio del puntatore, la pressione, un interruttore:
+  =duration-short=, 120 ms. Il colore cambia, la forma no.
+- *Un luogo si apre con calma.* Un pannello, una sezione che si dispiega: =duration-medium=, 200
+  ms, con =easing-standard= per ciò che arriva e =easing-exit= per ciò che se ne va.
+- *Ciò che segue un tasto non aspetta.* Il testo che si scrive, il cursore, il risultato di una
+  valutazione: =duration-instant=.
+- *Niente gira, pulsa o rimbalza* per attirare lo sguardo. Se qualcosa richiede attenzione, lo
+  dice con una parola.
+- *Per chi chiede meno movimento*, con =prefers-reduced-motion=, le transizioni durano zero.
+
+#+begin_src css
+.pannello { transition: height var(--duration-medium) var(--easing-standard); }
+@media (prefers-reduced-motion: reduce) {
+  .pannello { transition-duration: var(--duration-instant); }
+}
+#+end_src

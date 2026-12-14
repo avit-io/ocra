@@ -1,0 +1,48 @@
+#+TITLE: Web: CSS e Tailwind
+#+SUBTITLE: Un foglio di stile con i token nei due temi e i componenti, e un tema per Tailwind v4 che legge le stesse variabili.
+
+* ocra.css
+
+#+begin_src html
+<link rel="stylesheet" href="ocra.css">
+<link rel="stylesheet" href="sito.css">   <!-- solo dove vanno le cose -->
+#+end_src
+
+=ocra.css= ha tre parti: i token (le variabili CSS, nei due temi), le classi dei componenti, e
+l'importazione dei caratteri. Un sito ci aggiunge solo un proprio foglio che dice dove vanno le
+cose, senza nominare un colore: è così per questo sito e per quelli di bottega, Intonaco,
+sinopia, concione e garzoncello.
+
+#+OCRA: estratto "css" 3 css
+
+* Il tema
+
+Senza attributi, la pagina segue il sistema: chiara di giorno, scura se il sistema lo chiede.
+=data-theme= la fissa, e vale su qualunque elemento, non solo sulla radice: un pannello può
+vestire l'altro tema, come i campioni di questo sito.
+
+#+begin_src html
+<html data-theme="dark">                    <!-- sempre Ocra Scura -->
+<aside data-theme="light">…</aside>         <!-- un pannello in Ocra, dentro una pagina scura -->
+#+end_src
+
+Chi fissa il tema su un elemento interno gli dà anche il fondo e l'inchiostro:
+=background: var(--surface); color: var(--ink)=.
+
+* Tailwind v4
+
+#+begin_src css
+@import "tailwindcss";
+@import "./ocra-tailwind.css";
+#+end_src
+
+Le utilità leggono le variabili di Ocra, quindi cambiano col tema da sole: =bg-surface=,
+=text-ink=, =text-syn-apply=, =font-serif=, =text-body=, =rounded-paren=. L'unità di spazio è 4 px
+come in Ocra, e i numeri coincidono: =p-6= è =space-6=. =dark:= segue =data-theme="dark"=.
+
+#+OCRA: estratto "tailwind" 14 css
+
+* I token
+
+Per gli strumenti che leggono i token (Style Dictionary, Figma, Penpot), Ocra li scrive nel
+formato del W3C, un documento per tema. Vedi [[file:token.org][Token]].

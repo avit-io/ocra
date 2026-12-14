@@ -1,0 +1,56 @@
+#+TITLE: Pulsanti
+#+SUBTITLE: Un pulsante applica: ha le estremità tonde di una parentesi e un verbo che dice che cosa farà. Tre pesi, per la prima, la seconda e la terza azione.
+
+#+begin_export ocra
+<div class="row">
+  <button class="btn" type="button">Salva</button>
+  <button class="btn btn--quiet" type="button">Annulla</button>
+  <button class="btn btn--text" type="button">Altre opzioni</button>
+</div>
+#+end_export
+
+* I pesi
+
+- =.btn= :: la prima azione di un luogo: una sola per vista. Fondo =primary=, testo
+  =on-primary=: il più alto contrasto sulla pagina.
+- =.btn--quiet= :: la seconda, accanto alla prima: inchiostro sulla pagina, con un bordo
+  d'inchiostro.
+- =.btn--text= :: la terza, dentro una frase o in fondo a una scheda: il colore di ciò che si
+  applica, senza bordo.
+
+* Gli stati
+
+Sotto il puntatore il fondo prende =focus=, premuto =ink-muted=; il fuoco da tastiera ha l'anello
+di sempre. Il passaggio dura =duration-short=. Un pulsante che ora non si può premere ha il bordo
+tratteggiato: la forma lo dice anche senza colore.
+
+#+begin_export ocra
+<div class="row">
+  <button class="btn" type="button" disabled>Salva</button>
+  <button class="btn btn--quiet" type="button" disabled>Annulla</button>
+  <button class="btn btn--compact" type="button">Esegui</button>
+  <button class="btn btn--quiet btn--compact" type="button">Ferma</button>
+</div>
+#+end_export
+
+* Le misure
+
+| Parte          | Token                             |
+|----------------+-----------------------------------|
+| testo          | =--type-label= (16/24, Alegreya Sans 500) |
+| spazio interno | =space-2= sopra e sotto, =space-4= ai lati |
+| bordo          | =border-2=, nel colore del fondo   |
+| forma          | =radius-paren=                    |
+| tra due pulsanti | =space-2=                       |
+| compatto       | =--type-caption=, =space-1= e =space-3= |
+
+* Le regole
+
+- Un verbo all'infinito: /Salva/, /Esegui/, /Elimina il file/. Mai /OK/.
+- Una sola prima azione per vista. Se due azioni sembrano entrambe le prime, una delle due non
+  lo è.
+- Un collegamento che porta altrove è un collegamento (=<a>=), non un pulsante: il pulsante fa
+  qualcosa qui. Se un collegamento deve sembrare un pulsante, porta la classe =.btn= ma resta un
+  =<a>=.
+- Il pulsante compatto è per le barre e le righe di tabella, non per il telefono: la sua area è
+  sotto i 40 px.
