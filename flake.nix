@@ -6,7 +6,8 @@
   outputs = { self, nixpkgs }:
     let
       # Everything here is Emacs in batch and files: it builds wherever Emacs does.
-      systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
+      # Not x86_64-darwin: nixpkgs 26.11 dropped it, and listing it breaks nix flake show.
+      systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs { inherit system; overlays = [ self.overlays.default ]; }));
 
       # What a build reads: the lisp, the tests, the site's pages and its tool, the Makefile.
