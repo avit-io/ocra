@@ -245,8 +245,14 @@ Group 1 is the name; the face is chosen by `ocra-lisp--role'."
               (setq found t))))))
     found))
 
+(defgroup ocra-lisp nil
+  "Ocra's roles in the Lisp modes that do not know them."
+  :group 'faces
+  :prefix "ocra-lisp-")
+
 (defface ocra-lisp-clause-face '((t :inherit font-lock-preprocessor-face))
-  "The name of a [clause ...] of `big-bang': like a keyword argument.")
+  "The name of a [clause ...] of `big-bang': like a keyword argument."
+  :group 'ocra-lisp)
 
 (defconst ocra-lisp-keywords
   `(;; first, Racket: what racket-mode coloured by list, recoloured by role
