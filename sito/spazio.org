@@ -28,12 +28,7 @@ multipli di quattro, come gli spazi. Le righe chiare qui sotto battono gli 8 px.
 
 * Gli schermi
 
-#+begin_src lisp-data
-(breakpoint-small "600px"  "Below here gutters are space-4 and rows wrap.")
-(breakpoint-wide  "1000px" "From here the rail sits beside the page.")
-(rail             "16em"   "The navigation beside the page, on a wide screen.")
-(measure          "40em"   "The reading column: about 70 characters of body.")
-#+end_src
+#+OCRA: misure layout
 
 Due soglie, non di più. Sotto i 600 px le righe di controlli vanno a capo e le figure doppie
 si impilano; dai 1000 px la navigazione sta accanto alla pagina invece che sopra.

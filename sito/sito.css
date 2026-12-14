@@ -58,7 +58,14 @@ body { min-height: 100vh; }
 .main .repl { margin: var(--space-4) 0 var(--space-6); }
 .main table { margin: var(--space-4) 0 var(--space-6); max-width: 100%; }
 .main .table { display: block; overflow-x: auto; }
-.main dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); }
+/* on a phone a table scrolls; its prose columns keep a width that reads */
+.main .table td.type-body-small { min-width: 14em; }
+.main dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-4); }
+.main dd + dt { margin-top: var(--space-3); }
+@media (min-width: {{breakpoint-small}}) {
+  .main dl { grid-template-columns: max-content minmax(0, 1fr); }
+  .main dd + dt { margin-top: 0; }
+}
 .main dt { font: var(--type-label); }
 .main dd { margin: 0; }
 .summary { background: var(--surface-raised); padding: var(--space-3) var(--space-4); }

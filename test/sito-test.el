@@ -43,7 +43,9 @@
     (dolist (file (directory-files (expand-file-name "sito" ocra-sito-root) nil "\\.org\\'"))
       (should (member (file-name-base file) listed))))
   (dolist (page (sito-test--pages))
-    (should-not (string-match-p "Da scrivere" (sito-test--read page)))))
+    (should-not (string-match-p "Da scrivere" (sito-test--read page)))
+    ;; a description list whose term Org could not read
+    (should-not (string-match-p "(no term)" (sito-test--read page)))))
 
 (ert-deftest sito-links-lead-somewhere ()
   "Every local link names a page that is there, and an id that the page has."

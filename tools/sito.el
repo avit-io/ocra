@@ -333,6 +333,10 @@ nil is nothing, and a list of nodes is each of them."
                         '(0 1))))
              '(light dark)))))
 
+(defun ocra-sito--family-name (role)
+  "The first name of the stack of the family ROLE, without its quotes."
+  (string-trim (car (split-string (cadr (assq role (ocra-forma 'family))) ",")) "\"" "\""))
+
 (defun ocra-sito-show-famiglie ()
   "The three hands of Ocra, each with its usage."
   `(div (:class "families")
@@ -342,7 +346,7 @@ nil is nothing, and a list of nodes is each of them."
                    (p (:class "families__sample" :style ,(format "font-family:var(--font-%s)" (car r)))
                       "Aa Bb Cc Gg Qq & ( ) 0123456789")
                    (p (:class "type-label") ,(format "%s" (car r)) " "
-                      (span (:class "type-caption") ,(car (split-string (cadr r) ","))))
+                      (span (:class "type-caption") ,(ocra-sito--family-name (car r))))
                    (p (:class "type-body-small") ,(ocra-usage r 'it))))
            (seq-remove (lambda (r) (eq (car r) 'serif)) (ocra-forma 'family)))))
 
@@ -356,7 +360,7 @@ nil is nothing, and a list of nodes is each of them."
                      (div (:class "typescale__spec")
                           (code () ,(format "type-%s" name))
                           (span (:class "type-caption")
-                                ,(format "%s %d/%d · %d" (car (split-string (cadr (assq family (ocra-forma 'family))) ",")) size line weight)))
+                                ,(format "%s %d/%d · %d" (ocra-sito--family-name family) size line weight)))
                      (div (:class "typescale__sample" :style ,(format "font:var(--type-%s)" name))
                           ,(pcase name
                              ('display "Ocra") ('headline "Terra e nero di vite")
@@ -488,7 +492,7 @@ nil is nothing, and a list of nodes is each of them."
   "Every face of the Emacs themes, and the roles that colour it."
   (let ((role (lambda (x) (cond ((null x) "") ((symbolp x) (symbol-name x)) (t (format "%s" x))))))
     `(table (:class "table table--dense faces")
-            (thead () (tr () (th () "Face") (th () "Testo") (th () "Fondo") (th () "Stile") (th () "Così")))
+            (thead () (tr () (th () "Faccia") (th () "Testo") (th () "Fondo") (th () "Stile") (th () "Così")))
             (tbody ()
                    ,@(mapcar
                       (lambda (row)
@@ -616,6 +620,30 @@ nil is nothing, and a list of nodes is each of them."
   (format "<svg class=\"mark\" width=\"%d\" height=\"%d\" viewBox=\"0 0 48 48\" role=\"img\" aria-label=\"Ocra\"><rect x=\"4\" y=\"4\" width=\"28\" height=\"28\" fill=\"%s\"/><circle cx=\"32\" cy=\"32\" r=\"12\" fill=\"currentColor\"/></svg>"
           size size (ocra-color 'ocra 'light)))
 
+;;;; Values, computed while the site is built
+
+(defun ocra-sito-show-misure (kind)
+  "The rows of KIND in ocra-forma.eld: token, css value, what it is for."
+  `(table (:class "table")
+          (thead () (tr () (th () "Token") (th () "Valore") (th () "Dove")))
+          (tbody ()
+                 ,@(mapcar (lambda (r)
+                             `(tr () (td () (code () ,(symbol-name (car r))))
+                                  (td () (code () ,(format "%s" (cadr r))))
+                                  (td (:class "type-body-small") ,(ocra-usage r 'it))))
+                           (ocra-forma kind)))))
+
+(defun ocra-sito-show-valuta (&rest forms)
+  "FORMS evaluated now, as a REPL shows them: each form, then its value after ⇒.
+The values on the site are the ones the code gives, not copies."
+  `(pre (:class "repl" :data-lang "emacs-lisp")
+        (code ()
+              ,@(mapcar (lambda (form)
+                          `((raw ,(ocra-sito-fontify (let ((print-quoted t)) (prin1-to-string form)) "emacs-lisp"))
+                            (span (:class "val") ,(let ((print-quoted t) (print-length 6))
+                                                    (prin1-to-string (eval form t))))))
+                        forms))))
+
 ;;;; The backend: Org's HTML, with Ocra's specimens, keywords and code
 
 (defun ocra-sito--keyword (keyword _contents info)
@@ -737,7 +765,9 @@ function fit(){if(d)d.open=m.matches;}fit();m.addEventListener('change',fit);})(
                  (meta (:name "description" :content ,(or subtitle "Ocra, il linguaggio grafico di avit-io.")))
                  (link (:rel "icon" :href "segno.svg" :type "image/svg+xml"))
                  (link (:rel "stylesheet" :href "ocra.css"))
-                 (link (:rel "stylesheet" :href "sito.css")))
+                 (link (:rel "stylesheet" :href "sito.css"))
+                 ;; the chosen theme, before the first paint: no flash of the other one
+                 (script () (raw "try{var t=localStorage.getItem('ocra-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}")))
            (body (:class ,(format "page-%s" page))
                  (a (:class "skip" :href "#main") "Vai al contenuto")
                  (header (:class "bar")

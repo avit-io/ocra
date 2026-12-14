@@ -54,11 +54,9 @@ nello scuro.
 
 * Nel codice
 
-#+begin_src emacs-lisp
-(ocra-color 'ink 'dark)               ; "#efe0b4"
-(ocra-color 'syn-apply 'light)        ; "#2b5582"
-(assq 'cinabro ocra-colors)           ; (cinabro "#9a3220" "#ee8f78" "Error, always with a word.")
-#+end_src
+Le funzioni di =ocra.el=, valutate mentre il sito si costruisce:
+
+#+OCRA: valuta (ocra-color 'ink 'dark) (ocra-color 'syn-apply 'light) (ocra-usage (assq 'cinabro ocra-colors) 'it) (length ocra-colors)
 
 #+begin_src css
 .nota { background: var(--surface-raised); color: var(--ink); }

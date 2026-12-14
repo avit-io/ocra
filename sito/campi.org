@@ -23,7 +23,7 @@
 * L'errore
 
 Un campo che non va ha il bordo raddoppiato in =cinabro=, all'interno così da non spostarsi, e
-sotto la parola /Errore/ con il perché. Il campo porta =aria-invalid="true"= e
+sotto la parola /Errore/ con il perché. Il campo porta =aria-invalid= a =true= e
 =aria-describedby= verso il messaggio.
 
 #+begin_export ocra

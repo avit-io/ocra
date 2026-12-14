@@ -4,7 +4,7 @@
 * La guida laterale
 
 La navigazione di questo sito è =.lead=: gruppi in maiuscolo piccolo, voci in =--type-label=, la
-voce corrente su =surface-lead-strong= con un filo d'inchiostro a sinistra e =aria-current="page"=.
+voce corrente su =surface-lead-strong= con un filo d'inchiostro a sinistra e =aria-current= a =page=.
 
 #+begin_export ocra
 <nav class="lead" aria-label="Esempio" style="padding-bottom: var(--space-2)">

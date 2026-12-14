@@ -12,8 +12,8 @@
 - =.repl= :: un blocco di codice: =surface-sunken=, =--type-code=, =space-6= dentro, scorre
   orizzontalmente invece di andare a capo.
 - =.val= :: il valore di una valutazione, su una riga sua, in =ink-muted=, dopo ⇒.
-- =.syn-keyword=, =.syn-apply=, =.syn-born=, =.syn-value=, =.syn-type=, =.syn-special=,
-  =.syn-member=, =.syn-comment=, =.syn-paren= :: i ruoli del codice, per chi colora a mano o da un
+- i ruoli :: =.syn-keyword=, =.syn-apply=, =.syn-born=, =.syn-value=, =.syn-type=,
+  =.syn-special=, =.syn-member=, =.syn-comment=, =.syn-paren=: per chi colora a mano o con un
   proprio analizzatore. =.syn-born= è ciò che si applica dove nasce: la definizione.
 - =code= :: nel testo, un nome di codice: =surface-sunken= e il monospaziato al 85% del corpo.
 - =kbd= :: un tasto: C-z o si scrive =<kbd>C-z</kbd> <kbd>o</kbd>=.

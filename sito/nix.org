@@ -51,4 +51,4 @@ inputs.ocra = { url = "github:avit-io/ocra"; flake = false; };
 emacs --batch -Q -L ${ocra}/lisp -l ocra -f ocra-batch css > ocra.css
 #+end_src
 
-Senza Nix, un clone accanto: =OCRA ?= ../ocra/lisp=.
+Senza Nix, un clone accanto: ~OCRA ?= ../ocra/lisp~.

@@ -10,8 +10,8 @@
 =tokens= e =tokens-dark= scrivono un documento nel formato del Design Tokens Community Group
 (versione 2025.10), uno per tema, con colori, famiglie, tipografia, spazio, raggi, bordi e
 movimento. Ogni token porta il suo uso come =$description=; la tipografia nomina la famiglia per
-riferimento (={font.family.serif}=). Si scaricano anche da qui: [[https://avit-io.github.io/ocra/ocra.tokens.json][ocra.tokens.json]],
-[[https://avit-io.github.io/ocra/ocra-scura.tokens.json][ocra-scura.tokens.json]].
+riferimento (={font.family.serif}=). Si scaricano anche da qui: [[file:ocra.tokens.json][ocra.tokens.json]],
+[[file:ocra-scura.tokens.json][ocra-scura.tokens.json]].
 
 #+OCRA: estratto "tokens" 24 json
 

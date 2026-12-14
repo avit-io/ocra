@@ -37,7 +37,7 @@ tratteggiato: la forma lo dice anche senza colore.
 
 | Parte          | Token                             |
 |----------------+-----------------------------------|
-| testo          | =--type-label= (16/24, Alegreya Sans 500) |
+| testo          | =--type-label=                    |
 | spazio interno | =space-2= sopra e sotto, =space-4= ai lati |
 | bordo          | =border-2=, nel colore del fondo   |
 | forma          | =radius-paren=                    |

@@ -34,7 +34,7 @@ config.color_scheme = "Ocra Scura"   -- colors/Ocra Scura.toml accanto a wezterm
 source-file ~/.nix-profile/share/ocra/tmux/ocra.conf   # o ocra-light.conf
 #+end_src
 
-=ocra.conf= dà i colori come opzioni (=@ocra-ink=, =@ocra-muted=, =@ocra-accent=…), da usare nei
+=ocra.conf= dà i colori come opzioni (=@ocra-ink=, =@ocra-muted=, =@ocra-accent= e le altre), da usare nei
 formati della barra, e gli stili della barra, della selezione e dei messaggi.
 
 #+OCRA: estratto "tmux" 12 text

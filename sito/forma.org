@@ -25,10 +25,7 @@ solo si legge.
 
 * I bordi
 
-| Token      | Valore | Dove                                         |
-|------------+--------+----------------------------------------------|
-| =border-1= | 1 px   | Il bordo di un controllo, in inchiostro.     |
-| =border-2= | 2 px   | Il bordo di un pulsante, la riga di un titolo, l'anello del fuoco. |
+#+OCRA: misure border
 
 Un bordo è inchiostro, non un grigio: =ink= per i controlli, =line= (inchiostro trasparente) per
 le righe decorative tra le file di una tabella.
