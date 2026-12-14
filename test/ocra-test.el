@@ -1,0 +1,175 @@
+;;; ocra-test.el --- Ocra's contrast, measured  -*- lexical-binding: t; -*-
+
+;; emacs --batch -L lisp -l test/ocra-test.el -f ert-run-tests-batch-and-exit
+;; Contrast is measured, not judged by eye (WCAG relative luminance).
+
+(require 'ert)
+(require 'cl-lib)
+(require 'ocra)
+
+(defun ocra-test--lum (h)
+  (let ((ch (lambda (i)
+              (let ((x (/ (string-to-number (substring h i (+ i 2)) 16) 255.0)))
+                (if (<= x 0.03928) (/ x 12.92) (expt (/ (+ x 0.055) 1.055) 2.4))))))
+    (+ (* 0.2126 (funcall ch 1)) (* 0.7152 (funcall ch 3)) (* 0.0722 (funcall ch 5)))))
+
+(defun ocra-test--ratio (a b)
+  (let ((a (ocra-test--lum a)) (b (ocra-test--lum b)))
+    (/ (+ (max a b) 0.05) (+ (min a b) 0.05))))
+
+(defun ocra-test--reads (text ground what)
+  (should (equal (list what (>= (ocra-test--ratio text ground) 4.5)) (list what t))))
+
+(ert-deftest ocra-texts-on-grounds ()
+  (dolist (theme '(light dark))
+    (dolist (text '(ink ink-muted focus cinabro terraverde syn-keyword syn-value syn-apply syn-type
+                    syn-special syn-member syn-comment syn-paren))
+      (dolist (ground '(surface surface-raised surface-sunken))
+        (ocra-test--reads (ocra-color text theme) (ocra-color ground theme)
+                          (format "%s on %s (%s)" text ground theme))))))
+
+(ert-deftest ocra-pairs ()
+  (dolist (theme '(light dark))
+    (let ((c (lambda (n) (ocra-color n theme))))
+      (ocra-test--reads (funcall c 'on-primary) (funcall c 'primary) "on-primary")
+      (ocra-test--reads (funcall c 'ink) (funcall c 'selection) "ink on selection")
+      (ocra-test--reads (funcall c 'ink) (funcall c 'search) "ink on search")
+      (dolist (text '(ink ink-muted syn-apply))
+        (ocra-test--reads (funcall c text) (funcall c 'surface-lead) (format "%s on surface-lead" text)))
+      (ocra-test--reads (funcall c 'ink) (funcall c 'surface-lead-strong) "ink on surface-lead-strong"))))
+
+(ert-deftest ocra-ansi ()
+  ;; ANSI 1..15 on the ground: black is the ground by convention on the dark theme
+  (dolist (theme '(light dark))
+    (let ((i 0))
+      (dolist (h (cdr (ocra-ansi-of theme)))
+        (ocra-test--reads h (ocra-color 'surface theme) (format "ansi %d (%s)" (cl-incf i) theme))))))
+
+(ert-deftest ocra-claude ()
+  ;; the text keys on the ground and on the message backgrounds and diff lines
+  (dolist (theme '(light dark))
+    (let ((k (lambda (key) (ocra--pick (assq key ocra-claude-overrides) theme))))
+      (dolist (bg '(clawd_background userMessageBackground diffAdded diffRemoved diffAddedWord
+                    diffRemovedWord))
+        (ocra-test--reads (funcall k 'text) (funcall k bg) (format "claude text on %s" bg))))))
+
+(ert-deftest ocra-outputs ()
+  ;; every output is written, and an unknown one is refused with the list
+  (dolist (o ocra-outputs)
+    (should (< 100 (length (ocra-output (car o))))))
+  (should (string-match-p "osc-light" (cadr (should-error (ocra-output "emacs"))))))
+
+;;;; The Emacs themes (ocra-theme.el)
+
+(require 'ocra-theme)
+(require 'ocra-lisp)
+
+(ert-deftest ocra-theme-roles-exist ()
+  "Every colour the table of faces names is in Ocra, in both variants."
+  (dolist (variant '(light dark))
+    (dolist (row ocra-theme-faces)
+      (should (listp (ocra-theme--attributes row variant))))))
+
+(ert-deftest ocra-theme-faces-once ()
+  "A face is in the table once: a second row would silently win."
+  (let ((names (mapcar #'car ocra-theme-faces)))
+    (should (equal names (delete-dups (copy-sequence names))))))
+
+(ert-deftest ocra-theme-attributes ()
+  (should (equal (ocra-theme--attributes '(x ink surface bold italic) 'light)
+                 '(:foreground "#15130f" :background "#efe0b4" :weight bold :slant italic)))
+  (should (equal (ocra-theme--attributes '(x nil nil (wave cinabro)) 'dark)
+                 '(:underline (:style wave :color "#ee8f78"))))
+  (should (equal (ocra-theme--attributes '(x (ansi 1) nil) 'light) '(:foreground "#9a3220")))
+  (should-error (ocra-theme--attributes '(x nil nil sparkling) 'dark))
+  (should-error (ocra-theme--attributes '(x no-such-role nil) 'dark)))
+
+(ert-deftest ocra-theme-toggle ()
+  (unwind-protect
+      (progn
+        (ocra-theme-activate 'dark)
+        (should (equal custom-enabled-themes '(ocra-scura)))
+        (should (equal (face-attribute 'default :background) (ocra-color 'surface 'dark)))
+        (ocra-theme-toggle)
+        (should (equal custom-enabled-themes '(ocra))))
+    (mapc #'disable-theme custom-enabled-themes)))
+
+(ert-deftest ocra-theme-starts-as-the-state-says ()
+  (let* ((state (make-temp-file "ocra-state" t))
+         (process-environment (cons (concat "XDG_STATE_HOME=" state) process-environment)))
+    (unwind-protect
+        (progn
+          (should (eq (ocra-theme-variant-at-startup) 'dark))    ; no file
+          (make-directory (expand-file-name "ocra" state))
+          (write-region "light\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
+          (should (eq (ocra-theme-variant-at-startup) 'light))
+          (write-region "dark\n" nil (expand-file-name "ocra/mode" state) nil 'silent)
+          (should (eq (ocra-theme-variant-at-startup) 'dark)))
+      (delete-directory state t))))
+
+;;;; The roles in the classic Lisp modes (ocra-lisp.el)
+
+(defun ocra-test--faces (code)
+  "The pieces of CODE, fontified in Emacs Lisp with `ocra-lisp-mode', and their faces.
+Blank pieces are left out."
+  (with-temp-buffer
+    (insert code)
+    (emacs-lisp-mode)
+    (ocra-lisp-mode 1)
+    (font-lock-ensure)
+    (let ((p (point-min)) out)
+      (while (< p (point-max))
+        (let ((n (next-single-property-change p 'face nil (point-max))))
+          (let ((text (string-trim (buffer-substring-no-properties p n))))
+            (unless (string-empty-p text)
+              (push (cons text (get-text-property p 'face)) out)))
+          (setq p n)))
+      (nreverse out))))
+
+(defun ocra-test--face-of (text code)
+  (cdr (assoc text (ocra-test--faces code))))
+
+(ert-deftest ocra-lisp-calls-and-macros ()
+  (let ((code "(defun f (x) (when-let ((y x)) (message \"%s\" (+ y 2))))"))
+    (should (eq (ocra-test--face-of "message" code) 'font-lock-function-call-face))
+    (should (eq (ocra-test--face-of "+" code) 'font-lock-function-call-face))
+    (should (eq (ocra-test--face-of "when-let" code) 'font-lock-keyword-face))
+    (should (eq (ocra-test--face-of "2" code) 'font-lock-number-face))
+    (should (eq (ocra-test--face-of "(" code) 'font-lock-bracket-face))
+    ;; what the mode coloured keeps its face
+    (should (eq (ocra-test--face-of "f" code) 'font-lock-function-name-face))
+    (should (eq (ocra-test--face-of "\"%s\"" code) 'font-lock-string-face))))
+
+(ert-deftest ocra-lisp-a-macro-the-mode-does-not-know ()
+  ;; emacs-lisp-mode colours the macros on its own list; any macro is structure
+  (should (eq (ocra-test--face-of "seq-let" "(seq-let (a b) xs (list a b))") 'font-lock-keyword-face)))
+
+(ert-deftest ocra-lisp-data-is-not-called ()
+  (should (null (ocra-test--face-of "list" "(setq a '(list car))")))
+  (should (eq (ocra-test--face-of "'bold" "(list :weight 'bold)") 'font-lock-constant-face))
+  ;; a comma brings evaluation back
+  (should (eq (ocra-test--face-of "car" "`(list ,(car x))") 'font-lock-function-call-face))
+  ;; #'f names a function
+  (should (eq (ocra-test--face-of "car" "(mapcar #'car xs)") 'font-lock-function-call-face)))
+
+(ert-deftest ocra-lisp-bindings-are-not-calls ()
+  ;; (list ...) here binds a variable called list
+  (should (null (ocra-test--face-of "list" "(let ((list (foo))) list)")))
+  (should (null (ocra-test--face-of "car" "(named-let car ((n 0)) n)")))
+  (should (eq (ocra-test--face-of "car" "(let ((a (car x))) a)") 'font-lock-function-call-face)))
+
+(ert-deftest ocra-lisp-strings-and-comments-stay ()
+  (should (eq (ocra-test--face-of "\"(car x)\"" "(f \"(car x)\")") 'font-lock-string-face))
+  (should (eq (ocra-test--face-of "(car x)" ";; (car x)\n") 'font-lock-comment-face)))
+
+(ert-deftest ocra-lisp-off-again ()
+  (with-temp-buffer
+    (insert "(message \"x\")")
+    (emacs-lisp-mode)
+    (ocra-lisp-mode 1)
+    (ocra-lisp-mode -1)
+    (font-lock-ensure)
+    (goto-char 2)
+    (should-not (get-text-property (point) 'face))))
+
+;;; ocra-test.el ends here

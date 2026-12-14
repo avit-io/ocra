@@ -1,0 +1,312 @@
+;;; ocra-theme.el --- The colours of Ocra as two Emacs themes  -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; Ocra (ocra.el, ocra.eld) is the visual system of avit-io.  This module
+;; makes two Emacs themes out of it: `ocra' (light) and `ocra-scura'
+;; (dark), named as Ocra names them.  It was intonaco-ocra.el; it lives
+;; here now, beside the palette, so that a change of colour and a change
+;; of face are made in the same place.
+;;
+;; The idea of Ocra is that code is coloured by what the evaluator does
+;; with it, not by the kind of word: a value (string, number, quoted
+;; datum) is green earth, what gets applied is Prussian blue, special
+;; forms and macros are bold ink, parentheses are muted.  Where a major
+;; mode cannot say those roles (the classic Lisp modes), `ocra-lisp-mode'
+;; says them; where a tree-sitter mode can, it says them at
+;; `treesit-font-lock-level' 4.
+;;
+;; For beginners -- what reading this file teaches:
+;;
+;; - A "face" is the way Emacs draws a piece of text: colour, background,
+;;   bold.  Everything on screen has one: `default' for normal text,
+;;   `font-lock-string-face' for strings, `region' for the selection.
+;;   M-x describe-face tells you all about a face.
+;; - A theme is a named set of face settings.  It is turned on with
+;;   `enable-theme' and off with `disable-theme'.
+;; - The colours are not written in the code: they are read from a data
+;;   file (ocra.eld) with `read'.  In Lisp a data file and a code file have
+;;   the same shape: lists.
+;; - The table `ocra-theme-faces' is data in its turn, and a function
+;;   translates it into what Emacs wants.  To change a colour one changes
+;;   a line of the table, not the code.
+;;
+;; A library: loading it only defines functions; the themes are born when
+;; you call `ocra-theme-activate'.
+
+;;; Code:
+
+(require 'subr-x)
+(require 'ocra)
+
+;;;; Which role colours which face
+
+(defconst ocra-theme-faces
+  ;; (FACE TEXT BACKGROUND STYLES...)
+  ;; TEXT and BACKGROUND are Ocra names, (ansi N) for one of the sixteen
+  ;; terminal colours, or nil for "leave as it is".  The STYLES are
+  ;; words: bold, italic, underline, or (wave COLOUR) for the wavy
+  ;; underline of errors.
+  '(;; The page
+    (default                         ink            surface)
+    (cursor                          nil            primary)
+    (region                          ink            selection)
+    (secondary-selection             nil            surface-sunken)
+    (highlight                       nil            surface-raised)
+    (hl-line                         nil            surface-raised)
+    (shadow                          ink-muted      nil)
+    (fringe                          ink-muted      surface)
+    (vertical-border                 syn-paren      nil)
+    (line-number                     syn-paren      surface)
+    (line-number-current-line        ink            surface      bold)
+    (fill-column-indicator           syn-paren      nil)
+    (trailing-whitespace             nil            cinabro)
+    (link                            syn-apply      nil          underline)
+    (minibuffer-prompt               syn-keyword    nil          bold)
+    (header-line                     ink            surface-lead)
+    (mode-line                       ink            surface-raised)
+    (mode-line-active                ink            surface-raised)
+    (mode-line-inactive              ink-muted      surface)
+    (mode-line-buffer-id             ink            nil          bold)
+    (tab-bar                         ink-muted      surface-raised)
+    (tab-bar-tab                     on-primary     primary      bold)
+    (tab-bar-tab-inactive            ink-muted      surface-raised)
+    (help-key-binding                ink            surface-sunken)
+    ;; Outcomes: always with a word next to them, never colour alone
+    (error                           cinabro        nil          bold)
+    (warning                         syn-special    nil          bold)
+    (success                         terraverde     nil          bold)
+    ;; Searching: a pale green field, so search and selection do not blur
+    (isearch                         on-primary     primary      bold)
+    (lazy-highlight                  ink            search)
+    (match                           ink            search)
+    (show-paren-match                ink            surface-sunken bold)
+    (show-paren-mismatch             on-primary     cinabro      bold)
+    ;; Code, according to eval/apply
+    (font-lock-comment-face          syn-comment    nil          italic)
+    (font-lock-comment-delimiter-face syn-comment   nil          italic)
+    (font-lock-doc-face              syn-comment    nil          italic)
+    (font-lock-doc-markup-face       syn-special    nil          italic)
+    (font-lock-string-face           syn-value      nil)
+    (font-lock-constant-face         syn-value      nil)
+    (font-lock-number-face           syn-value      nil)
+    (font-lock-keyword-face          syn-keyword    nil          bold)
+    (font-lock-builtin-face          syn-keyword    nil          bold)
+    (font-lock-function-name-face    syn-apply      nil          bold)
+    (font-lock-function-call-face    syn-apply      nil)
+    (font-lock-variable-name-face    ink            nil          bold)
+    (font-lock-variable-use-face     ink            nil)
+    (font-lock-property-name-face    syn-member     nil)
+    (font-lock-property-use-face     syn-member     nil)
+    (font-lock-type-face             syn-type       nil          italic)
+    (font-lock-warning-face          syn-special    nil          bold)
+    (font-lock-preprocessor-face     syn-special    nil)
+    (font-lock-escape-face           syn-special    nil)
+    (font-lock-negation-char-face    syn-special    nil)
+    (font-lock-regexp-grouping-backslash syn-special nil)
+    (font-lock-regexp-grouping-construct syn-special nil         bold)
+    (font-lock-operator-face         ink            nil)
+    (font-lock-bracket-face          syn-paren      nil)
+    (font-lock-delimiter-face        syn-paren      nil)
+    (font-lock-punctuation-face      syn-paren      nil)
+    (font-lock-misc-punctuation-face syn-paren      nil)
+    (elisp-shorthand-font-lock-face  syn-special    nil)
+    ;; Racket: its own faces, for what the evaluator does there too
+    (racket-keyword-argument-face    syn-special    nil)
+    (racket-selfeval-face            syn-value      nil)
+    (racket-reader-quoted-symbol-face syn-value     nil)
+    (racket-reader-syntax-quoted-symbol-face syn-value nil)
+    (racket-here-string-face         syn-value      nil)
+    (racket-xp-def-face              nil            surface-sunken)
+    (racket-xp-use-face              nil            surface-sunken)
+    (racket-xp-unused-face           ink-muted      nil          italic)
+    ;; Headings: Ocra's Title is bold ink; the levels below take the code
+    ;; roles in turn, so that a level is told by colour and by weight.
+    (outline-1                       syn-keyword    nil          bold)
+    (outline-2                       syn-apply      nil          bold)
+    (outline-3                       syn-type       nil          bold)
+    (outline-4                       syn-special    nil          bold)
+    (outline-5                       syn-keyword    nil)
+    (outline-6                       syn-apply      nil)
+    (outline-7                       syn-type       nil)
+    (outline-8                       syn-special    nil)
+    (org-document-title              syn-keyword    nil          bold)
+    (org-document-info               syn-comment    nil)
+    (org-meta-line                   syn-comment    nil)
+    (org-block                       nil            surface-sunken)
+    (org-block-begin-line            syn-comment    surface-sunken)
+    (org-block-end-line              syn-comment    surface-sunken)
+    (org-code                        syn-value      nil)
+    (org-verbatim                    syn-value      nil)
+    (org-link                        syn-apply      nil          underline)
+    (org-todo                        cinabro        nil          bold)
+    (org-done                        terraverde     nil          bold)
+    (markdown-header-face            syn-keyword    nil          bold)
+    (markdown-code-face              nil            surface-sunken)
+    (markdown-inline-code-face       syn-value      nil)
+    ;; Completion (the place of Telescope)
+    (completions-common-part         syn-apply      nil          bold)
+    (completions-first-difference    syn-special    nil          bold)
+    (completions-annotations         ink-muted      nil          italic)
+    (vertico-current                 on-primary     primary)
+    (corfu-default                   ink            surface-raised)
+    (corfu-current                   on-primary     primary)
+    (corfu-border                    nil            ink-muted)
+    (orderless-match-face-0          syn-apply      nil          bold)
+    (orderless-match-face-1          syn-type       nil          bold)
+    (orderless-match-face-2          syn-special    nil          bold)
+    (orderless-match-face-3          terraverde     nil          bold)
+    (marginalia-documentation        ink-muted      nil          italic)
+    (which-key-key-face              syn-apply      nil          bold)
+    ;; Diagnostics, compilation, diffs, git
+    (flymake-error                   nil            nil          (wave cinabro))
+    (flymake-warning                 nil            nil          (wave syn-special))
+    (flymake-note                    nil            nil          (wave ink-muted))
+    (eglot-highlight-symbol-face     nil            surface-sunken bold)
+    (eglot-inlay-hint-face           ink-muted      surface-raised italic)
+    (eglot-diagnostic-tag-unnecessary-face ink-muted nil         italic)
+    (compilation-error               cinabro        nil          bold)
+    (compilation-warning             syn-special    nil          bold)
+    (compilation-info                terraverde     nil)
+    (compilation-line-number         syn-paren      nil)
+    (compilation-mode-line-fail      cinabro        nil          bold)
+    (compilation-mode-line-exit      terraverde     nil          bold)
+    (diff-added                      terraverde     nil)
+    (diff-removed                    cinabro        nil)
+    (diff-changed                    syn-special    nil)
+    (magit-section-highlight         nil            surface-raised)
+    (magit-section-heading           syn-special    nil          bold)
+    (magit-branch-local              syn-apply      nil)
+    (magit-branch-remote             terraverde     nil)
+    (magit-hash                      ink-muted      nil)
+    (magit-diff-file-heading         ink            nil          bold)
+    (magit-diff-hunk-heading         ink-muted      surface-sunken)
+    (magit-diff-hunk-heading-highlight ink          surface-sunken bold)
+    (magit-diff-context-highlight    nil            surface-raised)
+    (magit-diff-added                terraverde     nil)
+    (magit-diff-removed              cinabro        nil)
+    (magit-diff-added-highlight      terraverde     surface-raised)
+    (magit-diff-removed-highlight    cinabro        surface-raised)
+    (dired-directory                 ink            nil          bold)
+    ;; The sixteen colours of the terminal, for what the commands print
+    ;; (compilation buffers, shells): the same Ocra gives tmux and Ghostty.
+    (ansi-color-black                (ansi 0)       (ansi 0))
+    (ansi-color-red                  (ansi 1)       (ansi 1))
+    (ansi-color-green                (ansi 2)       (ansi 2))
+    (ansi-color-yellow               (ansi 3)       (ansi 3))
+    (ansi-color-blue                 (ansi 4)       (ansi 4))
+    (ansi-color-magenta              (ansi 5)       (ansi 5))
+    (ansi-color-cyan                 (ansi 6)       (ansi 6))
+    (ansi-color-white                (ansi 7)       (ansi 7))
+    (ansi-color-bright-black         (ansi 8)       (ansi 8))
+    (ansi-color-bright-red           (ansi 9)       (ansi 9))
+    (ansi-color-bright-green         (ansi 10)      (ansi 10))
+    (ansi-color-bright-yellow        (ansi 11)      (ansi 11))
+    (ansi-color-bright-blue          (ansi 12)      (ansi 12))
+    (ansi-color-bright-magenta       (ansi 13)      (ansi 13))
+    (ansi-color-bright-cyan          (ansi 14)      (ansi 14))
+    (ansi-color-bright-white         (ansi 15)      (ansi 15)))
+  "For each Emacs face, the roles of Ocra that colour it.
+It is the same table Ocra keeps for Neovim (`ocra-nvim-groups'), with
+the names of Emacs's faces.")
+
+;;;; From the table to Emacs's specs
+
+(defun ocra-theme--color (spec variant)
+  "The colour of SPEC in VARIANT: an Ocra name, or (ansi N)."
+  (pcase spec
+    (`(ansi ,n) (nth n (ocra-ansi-of variant)))
+    ((pred symbolp) (or (ocra-color spec variant)
+                        (error "Ocra has no colour `%s'" spec)))
+    (_ (error "Not a colour of Ocra: %S" spec))))
+
+(defun ocra-theme--attributes (row variant)
+  "Translate a ROW of the table into face attributes for VARIANT.
+Return a plist, for instance (:foreground \"#15130f\" :weight bold)."
+  ;; `pcase-let' takes the row apart, like a Racket `match': the first
+  ;; element is ignored (_), then text, background and the rest.
+  (pcase-let ((`(,_ ,text ,background . ,styles) row))
+    (let ((color (lambda (spec) (ocra-theme--color spec variant))))
+      ;; `append' glues lists together; a nil piece disappears.
+      (append
+       (and text       (list :foreground (funcall color text)))
+       (and background (list :background (funcall color background)))
+       ;; `seq-mapcat' applies the function to each style and glues the results.
+       (seq-mapcat (lambda (style)
+                     (pcase style
+                       ('bold      (list :weight 'bold))
+                       ('italic    (list :slant 'italic))
+                       ('underline (list :underline t))
+                       (`(wave ,name) (list :underline
+                                            (list :style 'wave
+                                                  :color (funcall color name))))
+                       (_ (error "Unknown style: %S" style))))
+                   styles)))))
+
+(defun ocra-theme-specs (variant)
+  "Every face spec of the theme in the VARIANT `light' or `dark'.
+The result has the shape `custom-theme-set-faces' wants:
+\((FACE ((t ATTRIBUTES))) ...)."
+  (mapcar (lambda (row)
+            ;; The backquote (`) builds a list with holes; ,x fills a
+            ;; hole with the value of x.
+            `(,(car row) ((t ,@(ocra-theme--attributes row variant)))))
+          ocra-theme-faces))
+
+;;;; The two themes
+
+(defconst ocra-theme-names
+  '((light . ocra) (dark . ocra-scura))
+  "Variant → name of the theme, as Ocra names them.")
+
+(defun ocra-theme--define (variant)
+  "Create (or recreate) the theme of VARIANT and return its name."
+  (let ((theme (alist-get variant ocra-theme-names)))
+    ;; These three calls are what the `deftheme' macro does for us when
+    ;; the name is written in the code; here the name is a value.
+    (custom-declare-theme theme (custom-make-theme-feature theme)
+                          (format "Ocra %s, from avit-io/ocra." variant))
+    ;; `apply' calls the function with the elements of the list as
+    ;; arguments: (f theme s1 s2 ...) instead of (f theme (s1 s2 ...)).
+    (apply #'custom-theme-set-faces theme (ocra-theme-specs variant))
+    (provide-theme theme)
+    theme))
+
+(defvar ocra-theme-variant nil
+  "The variant turned on: `light', `dark' or nil.")
+
+(defun ocra-theme-state-file ()
+  "Where Ocra is kept light or dark: $XDG_STATE_HOME/ocra/mode."
+  (expand-file-name "ocra/mode" (or (getenv "XDG_STATE_HOME") "~/.local/state")))
+
+(defun ocra-theme-variant-at-startup ()
+  "The variant to start with: what the file ocra/mode says, or `dark'.
+It is where Ocra is kept light or dark for everything that wears it,
+the terminal and tmux as well as the editors: whoever changes it writes
+`light' or `dark' there."
+  (let ((file (ocra-theme-state-file)))
+    (if (and (file-readable-p file)
+             (equal (string-trim (with-temp-buffer
+                                   (insert-file-contents file)
+                                   (buffer-string)))
+                    "light"))
+        'light
+      'dark)))
+
+;;;###autoload
+(defun ocra-theme-activate (variant)
+  "Turn on the Ocra theme in the VARIANT `light' or `dark'.
+Turn the other themes off first, because themes in Emacs add up."
+  (interactive
+   (list (intern (completing-read "Ocra: " '("dark" "light") nil t))))
+  (mapc #'disable-theme custom-enabled-themes)
+  (enable-theme (ocra-theme--define variant))
+  (setq ocra-theme-variant variant))
+
+;;;###autoload
+(defun ocra-theme-toggle ()
+  "Switch from dark Ocra to light Ocra and back."
+  (interactive)
+  (ocra-theme-activate (if (eq ocra-theme-variant 'dark) 'light 'dark)))
+
+(provide 'ocra-theme)
+;;; ocra-theme.el ends here
