@@ -338,4 +338,30 @@ or, with no text of its own, every role of code."
             (ocra-test--reads (ocra-color text theme) ground
                               (format "%s on %s (%s)" text (car row) theme))))))))
 
+;;;; The language server's semantic tokens, with the real Eglot of Emacs 31
+
+(ert-deftest ocra-theme-eglot-semantic ()
+  "Every token Eglot colours has its role, and only what is born is bold."
+  (require 'eglot)
+  (skip-unless (facep 'eglot-semantic-function))
+  ;; `deprecated' is a line through the word: a state, not a role.
+  (dolist (face (seq-remove (lambda (f) (eq f 'eglot-semantic-deprecated))
+                            (seq-filter (lambda (f) (string-prefix-p "eglot-semantic-" (symbol-name f)))
+                                        (face-list))))
+    (should (equal (list face t) (list face (and (assq face ocra-theme-faces) t)))))
+  (let ((ocra-theme-variant nil))
+    (unwind-protect
+        (progn
+          (ocra-theme-activate 'light)
+          (cl-flet ((look (face) (list (face-attribute face :foreground nil t)
+                                       (face-attribute face :weight nil t))))
+            (should (equal (look 'eglot-semantic-function)
+                           (list (ocra-color 'syn-apply 'light) 'unspecified)))
+            (should (equal (look 'eglot-semantic-variable)
+                           (list (ocra-color 'ink 'light) 'unspecified)))
+            ;; laid over the kind: bold, and no colour of its own
+            (should (equal (look 'eglot-semantic-definition) '(unspecified bold)))
+            (should (equal (look 'eglot-semantic-defaultLibrary) '(unspecified unspecified)))))
+      (mapc #'disable-theme custom-enabled-themes))))
+
 ;;; ocra-test.el ends here
