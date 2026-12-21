@@ -154,6 +154,49 @@
   (should-error (ocra-theme--attributes '(x nil nil sparkling) 'dark))
   (should-error (ocra-theme--attributes '(x no-such-role nil) 'dark)))
 
+(ert-deftest ocra-theme-where-one-is ()
+  "The cursor and the current tab or row read, and none is the ink: a black bar."
+  (dolist (variant '(light dark))
+    (let ((ink (ocra-color 'ink variant)))
+      (dolist (face '(cursor tab-bar-tab vertico-current corfu-current))
+        (let ((ground (plist-get (ocra-theme--attributes (assq face ocra-theme-faces) variant)
+                                 :background)))
+          (should-not (equal ground ink))
+          (unless (eq face 'cursor)
+            (ocra-test--reads ink ground (format "%s (%s)" face variant)))))
+      (ocra-test--reads (ocra-color 'focus variant) (ocra-color 'surface variant)
+                        (format "cursor (%s)" variant)))))
+
+(defun ocra-test--own-colours (spec)
+  "The colours a face's own SPEC names."
+  (pcase spec
+    (`(,(or :foreground :background) ,(and colour (pred stringp)) . ,rest)
+     (cons colour (ocra-test--own-colours rest)))
+    (`(,one . ,rest) (append (ocra-test--own-colours one) (ocra-test--own-colours rest)))))
+
+(ert-deftest ocra-theme-leaves-no-face-out ()
+  "No face of Emacs keeps colours of its own: each is in the table."
+  (seq-do #'require
+          '(org org-agenda diff-mode smerge-mode ediff compile grep dired dired-x ibuffer xref info
+            help-mode eww shr calendar ert cus-edit wid-edit package tab-line whitespace elisp-mode
+            sh-script nxml-mode make-mode log-view log-edit message gnus erc rcirc em-prompt em-ls
+            term edebug re-builder speedbar proced image-dired bookmark completion-preview
+            icomplete ido which-func hi-lock table pulse epa edmacro todo-mode ruler-mode
+            semantic/decorate/mode semantic/util-modes))
+  (should (equal (seq-filter (lambda (face)
+                               (and (ocra-test--own-colours (get face 'face-defface-spec))
+                                    (not (assq face ocra-theme-faces))))
+                             (face-list))
+                 nil)))
+
+(ert-deftest ocra-theme-groups-read ()
+  "What the groups write reads on its ground, or on the page."
+  (dolist (variant '(light dark))
+    (pcase-dolist (`((,text ,ground . ,_) . ,faces) ocra-theme-groups)
+      (unless (memq text '(nil surface))
+        (ocra-test--reads (ocra-color text variant) (ocra-color (or ground 'surface) variant)
+                          (format "%s (%s)" (car faces) variant))))))
+
 (ert-deftest ocra-theme-toggle ()
   (unwind-protect
       (progn
