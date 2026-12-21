@@ -40,15 +40,161 @@
 
 ;;;; Which role colours which face
 
+(defconst ocra-theme-groups
+  ;; ((TEXT BACKGROUND STYLES...) FACE...)
+  '(;; Where one is
+    ((ink selection)
+     shr-selected-link tty-menu-selected-face tab-line-tab-current org-date-selected
+     speedbar-selected-face shr-mark custom-button-pressed ido-only-match
+     icomplete-vertical-selected-prefix-indicator-face ediff-current-diff-Ancestor
+     magit-diff-lines-heading org-dispatcher-highlight smerge-base magit-diff-base-heading)
+    ((ink selection bold)
+     ediff-fine-diff-A ediff-fine-diff-B ediff-fine-diff-C ediff-fine-diff-Ancestor)
+    ;; Under the pointer, or of the moment
+    ((ink surface-sunken)
+     tab-bar-tab-highlight tab-line-highlight tab-line-tab custom-button custom-button-mouse
+     icon-button todo-button mode-line-highlight speedbar-highlight-face
+     line-number-major-tick custom-comment widget-field widget-single-line-field todo-prefix-string
+     eww-form-checkbox eww-form-file eww-form-select eww-form-submit eww-form-text
+     eww-form-textarea nxml-glyph org-clock-overlay org-column org-column-title
+     org-table-header table-cell message-separator ediff-even-diff-A ediff-even-diff-B
+     ediff-even-diff-C ediff-even-diff-Ancestor)
+    ((nil surface-sunken)
+     diff-changed-unspecified pulse-highlight-face pulse-highlight-start-face
+     magit-blame-highlight semantic-highlight-edits-face magit-diff-base-highlight
+     org-agenda-restriction-lock todo-sorted-column)
+    ((nil surface-raised)
+     elisp-symbol-at-mouse semantic-highlight-func-current-tag-face
+     semantic-decoration-on-private-members-face semantic-decoration-on-protected-members-face
+     whitespace-hspace whitespace-space whitespace-tab whitespace-newline)
+    ((ink surface-raised)
+     tooltip tool-bar tty-menu-enabled-face edebug-disabled-breakpoint diary-button
+     gnus-splash mm-uu-extract doc-view-svg-face ruler-mode-default ruler-mode-column-number
+     ediff-odd-diff-A ediff-odd-diff-B ediff-odd-diff-C ediff-odd-diff-Ancestor)
+    ((ink-muted surface-raised)
+     tab-line tab-line-tab-inactive tab-line-tab-inactive-alternate tty-menu-disabled-face
+     line-number-minor-tick diff-header log-view-message ruler-mode-fringes ruler-mode-margins
+     ruler-mode-pad smerge-markers eshell-ls-unreadable)
+    ;; Fields to tell apart, in a search or by hand
+    ((ink search) gnus-emphasis-highlight-words hi-yellow
+     hi-green todo-search reb-match-0 magit-diff-base)
+    ((ink surface-lead)
+     isearch-group-1 hi-blue hi-aquamarine reb-match-1 custom-changed custom-modified custom-set
+     custom-themed)
+    ((ink surface-lead-strong) isearch-group-2 hi-pink hi-salmon reb-match-2 reb-match-3)
+    ;; What went wrong, or will not be undone
+    ((on-primary cinabro)
+     isearch-fail custom-invalid dired-broken-symlink ert-test-result-unexpected whitespace-trailing
+     whitespace-big-indent whitespace-missing-newline-at-eof transient-disabled-suffix ido-indicator)
+    ((nil cinabro) whitespace-space-before-tab whitespace-space-after-tab makefile-space)
+    ((cinabro nil)
+     confusingly-reordered diff-indicator-removed magit-diff-removed-indicator
+     magit-diffstat-removed magit-bisect-bad magit-reflog-reset magit-sequence-drop
+     magit-signature-revoked llama-deleted-argument org-mode-line-clock-overrun
+     org-scheduled-previously org-upcoming-deadline eww-invalid-certificate epa-mark todo-mark
+     erc-error-face eshell-ls-missing image-dired-thumb-flagged proced-memory-high-usage
+     proced-uninterruptible-sleep-status-code racket-debug-break-expression-face
+     package-mark-delete-line tab-line-close-highlight transient-key-exit elisp-condition
+     ruler-mode-comment-column ruler-mode-fill-column ruler-mode-goal-column rcirc-server-prefix)
+    ((cinabro nil bold)
+     diff-error custom-rogue minibuffer-nonselected magit-process-ng magit-signature-bad
+     magit-diff-our-heading todo-diary-expired)
+    ((cinabro surface-sunken)
+     diff-refine-removed smerge-refined-removed ediff-current-diff-A)
+    ((cinabro surface-raised) smerge-upper)
+    ;; What went well, or is new
+    ((on-primary terraverde) ert-test-result-expected transient-enabled-suffix)
+    ((terraverde nil)
+     diff-indicator-added magit-diff-added-indicator magit-diffstat-added magit-bisect-good
+     magit-reflog-cherry-pick magit-reflog-commit magit-reflog-merge magit-sequence-stop
+     magit-signature-good org-agenda-done org-headline-done org-scheduled org-scheduled-today
+     eww-valid-certificate epa-validity-high custom-state package-mark-install-line
+     proced-memory-low-usage proced-run-status-code eshell-ls-executable transient-key-stay
+     todo-done)
+    ((terraverde nil bold) magit-process-ok magit-diff-their-heading)
+    ((terraverde surface-sunken)
+     diff-refine-added smerge-refined-added ediff-current-diff-B)
+    ((terraverde surface-raised) smerge-lower)
+    ;; What is to be noticed
+    ((syn-special surface-sunken) diff-refine-changed ediff-current-diff-C whitespace-line)
+    ((syn-special nil)
+     bookmark-face diff-indicator-changed magit-diff-base-indicator magit-bisect-skip
+     magit-cherry-equivalent magit-reflog-amend magit-reflog-rebase magit-signature-expired
+     magit-signature-untrusted magit-signature-error magit-sequence-part magit-tag
+     magit-diff-file-heading-selection magit-diff-hunk-heading-selection
+     magit-section-heading-selection diary holiday escape-glyph homoglyph nobreak-hyphen
+     nobreak-space elisp-rx sh-quoted-exec widget-button-pressed custom-button-pressed-unraised
+     epa-validity-medium hi-red-b ibuffer-locked-buffer image-dired-thumb-mark info-menu-star
+     org-ellipsis org-formula org-headline-todo org-time-grid proced-memory-medium-usage
+     proced-emacs-pid eshell-ls-backup eshell-ls-special transient-key-return
+     transient-mismatched-key transient-nonstandard-key transient-key-stack todo-top-priority
+     ruler-mode-current-column ruler-mode-tab-stop rcirc-nick-in-message
+     erc-direct-msg-face erc-nick-msg-face whitespace-empty whitespace-indentation
+     gnus-summary-normal-ticked)
+    ;; Names: what is applied, followed, opened
+    ((syn-apply nil)
+     epa-field-name org-date org-sexp-date org-footnote org-table ido-subdir racket-doc-link-face
+     speedbar-tag-face magit-reflog-checkout magit-sequence-head hi-blue-b proced-pid
+     proced-executable proced-session-leader-pid message-header-newsgroups
+     gnus-header-newsgroups erc-my-nick-face
+     rcirc-my-nick transient-key-recurse elisp-unknown-call gnus-summary-normal-ancient)
+    ((syn-apply nil bold)
+     custom-group-tag custom-variable-tag org-agenda-structure which-func edmacro-label
+     speedbar-directory-face eshell-prompt rcirc-prompt erc-prompt-face message-header-to
+     info-title-1 info-title-2)
+    ((syn-type nil italic) elisp-major-mode-name elisp-symbol-role)
+    ((syn-type nil bold) custom-group-tag-1 elisp-symbol-role-definition)
+    ((syn-type nil underline) link-visited)
+    ((syn-type nil)
+     magit-cherry-unmatched magit-reflog-other magit-reflog-remote hi-green-b
+     message-header-cc message-mml mm-command-output todo-category-string proced-ppid proced-pgrp
+     proced-sess rcirc-other-nick eshell-ls-archive makefile-makepp-perl)
+    ((syn-member nil)
+     magit-log-author gnus-header-name gnus-header-content message-header-name
+     message-header-other message-header-xheader
+     erc-input-face speedbar-button-face proced-cpu proced-mem)
+    ((syn-value nil) sh-heredoc epa-string epa-field-body org-latex-and-related)
+    ((syn-value surface-sunken) racket-doc-litchar-face)
+    ((ink nil bold)
+     message-header-subject gnus-header-subject gnus-header-from info-node
+     diff-file-header log-view-file speedbar-file-face
+     rcirc-bright-nick)
+    ;; What steps back
+    ((ink-muted nil)
+     completion-preview-common custom-comment-tag custom-variable-obsolete widget-documentation
+     icomplete-vertical-unselected-prefix-indicator-face image-dired-thumb-header-file-size
+     magit-diff-context magit-dimmed magit-log-date magit-log-graph magit-refname
+     org-agenda-dimmed-todo-face org-drawer eshell-ls-clutter eshell-ls-product eshell-ls-readonly
+     proced-interruptible-sleep-status-code proced-time-colon erc-notice-face rcirc-server
+     todo-archived-only todo-done-sep todo-nondiary transient-higher-level transient-key-noop
+     gnus-group-mail-1-empty gnus-group-mail-2-empty gnus-group-mail-3-empty
+     gnus-group-mail-low-empty gnus-group-news-1-empty gnus-group-news-2-empty
+     gnus-group-news-low-empty gnus-summary-cancelled gnus-summary-normal-read
+     gnus-summary-normal-undownloaded message-cited-text-1 message-cited-text-2
+     message-cited-text-3 message-cited-text-4)
+    ((syn-comment nil italic) todo-comment)
+    ((surface nil) org-hide)
+    ;; Lines drawn, not read
+    ((syn-paren nil)
+     separator-line speedbar-separator-face window-divider window-divider-first-pixel
+     window-divider-last-pixel)
+    ((nil ink-muted) corfu-bar))
+  "The faces that come with colours of their own, by the role they wear.
+Nothing in Emacs is left in the colours of another palette: a test looks for
+the face that would be.")
+
 (defconst ocra-theme-faces
   ;; (FACE TEXT BACKGROUND STYLES...)
   ;; TEXT and BACKGROUND are Ocra names, (ansi N) for one of the sixteen
   ;; terminal colours, or nil for "leave as it is".  The STYLES are
   ;; words: bold, italic, underline, or (wave COLOUR) for the wavy
   ;; underline of errors.
-  '(;; The page
+  (append
+   '(;; The page
     (default                         ink            surface)
-    (cursor                          nil            primary)
+    ;; Where one is, as in tmux: the cursor is focus, the current tab or row ink on selection.
+    ;; Not primary, which on the light ground is ink: a black bar.
+    (cursor                          nil            focus)
     (region                          ink            selection)
     (secondary-selection             nil            surface-sunken)
     (highlight                       nil            surface-raised)
@@ -68,7 +214,7 @@
     (mode-line-inactive              ink-muted      surface)
     (mode-line-buffer-id             ink            nil          bold)
     (tab-bar                         ink-muted      surface-raised)
-    (tab-bar-tab                     on-primary     primary      bold)
+    (tab-bar-tab                     ink            selection    bold)
     (tab-bar-tab-inactive            ink-muted      surface-raised)
     (help-key-binding                ink            surface-sunken)
     ;; Outcomes: always with a word next to them, never colour alone
@@ -192,9 +338,9 @@
     (completions-common-part         syn-apply      nil          bold)
     (completions-first-difference    syn-special    nil          bold)
     (completions-annotations         ink-muted      nil          italic)
-    (vertico-current                 on-primary     primary)
+    (vertico-current                 ink            selection)
     (corfu-default                   ink            surface-raised)
-    (corfu-current                   on-primary     primary)
+    (corfu-current                   ink            selection)
     (corfu-border                    nil            ink-muted)
     (orderless-match-face-0          syn-apply      nil          bold)
     (orderless-match-face-1          syn-type       nil          bold)
@@ -287,6 +433,9 @@
     (ansi-color-bright-magenta       (ansi 13)      (ansi 13))
     (ansi-color-bright-cyan          (ansi 14)      (ansi 14))
     (ansi-color-bright-white         (ansi 15)      (ansi 15)))
+   (seq-mapcat (pcase-lambda (`(,roles . ,faces))
+                 (seq-map (lambda (face) (cons face roles)) faces))
+               ocra-theme-groups))
   "For each Emacs face, the roles of Ocra that colour it.
 It is the same table Ocra keeps for Neovim (`ocra-nvim-groups'), with
 the names of Emacs's faces.")
