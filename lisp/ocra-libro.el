@@ -15,7 +15,7 @@
 ;;   #+nav: Prenderne una       in a chapter: a link to it on top of every page
 ;;
 ;; A drawing in SVG is put in the page, so it reads the tokens and has the
-;; theme.  A link to a chapter that is not there stops the build.  Nothing
+;; theme.  A link to what the site has not stops the build.  Nothing
 ;; is evaluated: the answers under the examples are those in the files.
 
 ;;; Code:
@@ -105,15 +105,22 @@ OPTION is what a link has after ::, as \"*Title\", or nil."
             ((rx bos "#" (+ anything)) option)
             (_ ""))))
 
-(defun ocra-libro--link (link contents info)
-  "LINK as Org writes it, but for a drawing and for a chapter of the book."
+(defun ocra-libro--file-link (link contents)
+  "LINK to a file of the book: a chapter is its page, a drawing is put here.
+Another file is not on the site, though it may be beside the book."
   (let ((path (org-element-property :path link)))
-    (pcase (and (equal (org-element-property :type link) "file") (file-name-extension path))
+    (pcase (and (not (file-name-directory path)) (file-name-extension path))
       ("svg" (with-temp-buffer (insert-file-contents path) (string-trim (buffer-string))))
       ("org" (format "<a href=\"%s\">%s</a>"
                      (ocra-libro--place path (org-element-property :search-option link))
                      (or contents (ocra-html-esc path))))
-      (_ (org-html-link link contents info)))))
+      (_ (error "A link to %s, which the site has not: give its address" path)))))
+
+(defun ocra-libro--link (link contents info)
+  "LINK as Org writes it, but for a file of the book."
+  (if (equal (org-element-property :type link) "file")
+      (ocra-libro--file-link link contents)
+    (org-html-link link contents info)))
 
 (org-export-define-derived-backend 'ocra-libro 'html
   :translate-alist '((src-block . ocra-libro--src-block)

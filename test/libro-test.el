@@ -65,6 +65,20 @@
    (lambda (folder)
      (should (string-match-p "09-nono.org" (cadr (should-error (libro-test--build folder))))))))
 
+(ert-deftest libro-a-link-out-of-the-book-is-refused ()
+  "What the site has not: a file beside the book, though it is there, or one that is no page."
+  (dolist (to '("../fuori.org" "../fuori.md" "appunti.txt"))
+    (libro-test--with
+     "appunti.txt" "Appunti.\n"
+     (lambda (folder)
+       (let ((inner (expand-file-name "libro" folder)))
+         (copy-directory libro-test--folder (file-name-as-directory inner) nil t t)
+         (dolist (file '("fuori.org" "fuori.md" "libro/appunti.txt"))
+           (write-region "#+title: Fuori\n" nil (expand-file-name file folder) nil 'silent))
+         (write-region (format "#+title: Il terzo\n\nVedi [[file:%s][lì]].\n" to) nil
+                       (expand-file-name "03-terzo.org" inner) nil 'silent)
+         (should (string-search to (cadr (should-error (libro-test--build inner))))))))))
+
 (ert-deftest libro-a-section-that-is-not-there-is-refused ()
   (libro-test--with
    "03-terzo.org" "#+title: Il terzo\n\nVedi [[file:01-primo.org::*Due][due]].\n"
