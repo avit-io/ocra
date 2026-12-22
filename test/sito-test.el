@@ -97,7 +97,7 @@
 
 (ert-deftest sito-code-is-coloured-by-emacs ()
   "A block of Emacs Lisp comes out with Ocra's roles: a call, a structure, a value."
-  (let ((html (ocra-sito-code "(defun f (x) (message \"%s\" x))" "emacs-lisp")))
+  (let ((html (ocra-html-code "(defun f (x) (message \"%s\" x))" "emacs-lisp")))
     (should (string-match-p "color:var(--syn-apply)\">message" html))
     (should (string-match-p "font-weight:700\">defun" html))
     (should (string-match-p "color:var(--syn-value)\">&quot;%s&quot;" html))))
