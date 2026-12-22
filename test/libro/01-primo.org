@@ -1,0 +1,20 @@
+#+title: Il primo capitolo
+#+nav: Primo
+
+Torna all'[[file:README.org][indice]], o vai a [[file:02-secondo.org::*Uno][un punto]] del secondo.
+
+* Uno
+
+#+begin_src emacs-lisp
+(message "ciao")
+#+end_src
+
+#+RESULTS:
+: ciao
+
+* Uno
+
+Lo stesso titolo, due volte.
+
+| a | b |
+| 1 | 2 |

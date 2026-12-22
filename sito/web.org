@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="sito.css">   <!-- solo dove vanno le cose -->
 #+end_src
 
+Per un libro o una guida il foglio c'è già, e la pagina la scrive Ocra: [[file:libri.org][Libri e guide]].
+
 =ocra.css= ha tre parti: i token (le variabili CSS, nei due temi), le classi dei componenti, e
 l'importazione dei caratteri. Un sito ci aggiunge solo un proprio foglio che dice dove vanno le
 cose, senza nominare un colore: è così per questo sito e per quelli di bottega, Intonaco,

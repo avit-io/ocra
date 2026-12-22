@@ -30,12 +30,14 @@
   '(("emacs-lisp" emacs-lisp-mode t) ("elisp" emacs-lisp-mode t) ("lisp-data" lisp-data-mode t)
     ("racket" racket-mode t) ("scheme" scheme-mode t)
     ("css" css-mode nil) ("html" mhtml-mode nil) ("sh" sh-mode nil) ("shell" sh-mode nil)
-    ("js" js-mode nil) ("json" js-json-mode nil) ("toml" conf-toml-mode nil))
+    ("js" js-mode nil) ("json" js-json-mode nil) ("toml" conf-toml-mode nil)
+    ("nix" nix-mode nil))
   "Language of a block → (MODE LISP-ROLES?).  Others are shown as ink.
-racket-mode is not in Emacs: the site's build has it (flake.nix); without
-it, a Racket block is shown as ink.")
+racket-mode and nix-mode are not in Emacs: the builds have them (flake.nix,
+nix/libro.nix); without them, their blocks are shown as ink.")
 
 (require 'racket-mode nil t)
+(require 'nix-mode nil t)
 
 (defun ocra-html--face-row (face)
   "The row of `ocra-theme-faces' that colours FACE, following :inherit."
@@ -94,12 +96,30 @@ it, a Racket block is shown as ink.")
     (string-trim (replace-regexp-in-string "[^a-z0-9]+" "-" (replace-regexp-in-string "[^[:ascii:]]" "" s))
                  "-+" "-+")))
 
+(defun ocra-html--free (id taken)
+  "ID, or the first of ID-2, ID-3… that is not in TAKEN.
+A title with no letter of ours, as λ, has no id of its own: it is a section."
+  (let ((id (if (string-empty-p id) "section" id)))
+    (named-let next ((name id) (n 2))
+      (if (member name taken) (next (format "%s-%d" id n) (1+ n)) name))))
+
 (defun ocra-html-ids ()
-  "Give every headline of this buffer an id from its title, so that links stay."
-  (org-map-entries
-   (lambda ()
-     (unless (org-entry-get nil "CUSTOM_ID")
-       (org-entry-put nil "CUSTOM_ID" (ocra-html--slug (org-get-heading t t t t)))))))
+  "Give every headline of this buffer an id from its title, so that links stay.
+Of two that are alike the second has a number."
+  (let ((taken (delq nil (org-map-entries (lambda () (org-entry-get nil "CUSTOM_ID"))))))
+    (org-map-entries
+     (lambda ()
+       (unless (org-entry-get nil "CUSTOM_ID")
+         (let ((id (ocra-html--free (ocra-html--slug (org-get-heading t t t t)) taken)))
+           (push id taken)
+           (org-entry-put nil "CUSTOM_ID" id)))))))
+
+(defun ocra-html-id-of (title)
+  "The id of the first headline with TITLE in this buffer, or nil if there is none."
+  (car (delq nil (org-map-entries
+                  (lambda ()
+                    (and (equal (org-get-heading t t t t) title)
+                         (org-entry-get nil "CUSTOM_ID")))))))
 
 ;;;; Stylesheets
 

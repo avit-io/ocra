@@ -1,0 +1,44 @@
+#+TITLE: Libri e guide
+#+SUBTITLE: Una cartella di file Org diventa un sito: una pagina per capitolo, coi componenti di Ocra e il codice colorato da Emacs.
+
+* Come si fa
+
+La cartella è il libro: =README.org= è l'indice, gli altri file sono i capitoli, in ordine di nome.
+
+#+begin_src sh
+emacs --batch -Q -L ocra/lisp -l ocra-libro -f ocra-libro-batch guida _build/sito
+#+end_src
+
+Da un flake, anche se Ocra è presa come sorgente (=flake = false=):
+
+#+begin_src nix
+site = import "${ocra}/nix/libro.nix" pkgs { name = "taccuino"; src = ./guida; };
+#+end_src
+
+Il libro non ha altro da dire fuori da sé. Il nome sul capo delle pagine è il titolo di
+=README.org=; due parole in più si leggono, se ci sono:
+
+- =#+repository:= :: in =README.org=, l'indirizzo del repository: un link in alto, in ogni pagina.
+- =#+nav:= :: in un capitolo, come si chiama in alto. Senza, ci si arriva dall'indice.
+
+Un disegno SVG va dentro la pagina: legge i token, e segue il tema. Un link a un capitolo o a una
+sezione che non c'è ferma la costruzione. Lo stesso libro dà lo stesso sito, byte per byte.
+
+* Che cosa si può scrivere
+
+Sono blocchi e tabelle di Org, con una classe quando serve.
+
+| Si scrive                                              | È                                                             |
+|--------------------------------------------------------+---------------------------------------------------------------|
+| =#+begin_cards=, e dentro dei =#+begin_card=            | strade che continuano, una accanto all'altra                  |
+| =card--apply=, =card--value= su una scheda              | il filo in alto, blu o terra verde                            |
+| =#+begin_outcome=, con =outcome--warning= o =--error=   | un [[file:esiti.org][esito]]: comincia con una parola in grassetto                |
+| =table table--wide= su una tabella                      | più larga del testo; sul telefono ogni riga è una scheda      |
+| =table--error= in più                                   | la prima colonna è il messaggio di un errore                  |
+
+L'ultimo capoverso di una scheda è un link, e si mostra come un pulsante: è ciò che si preme.
+
+* Che cosa è colorato
+
+Il codice prende i ruoli di Ocra dal modo di Emacs per quella lingua, come nell'editor. Se il modo
+non c'è resta inchiostro. La costruzione con Nix porta =nix-mode= e =racket-mode=.

@@ -18,8 +18,8 @@
       };
 
       # The Emacs that tests and builds: with racket-mode, so that the Racket roles are tested on
-      # the real thing and the site's Racket is coloured by it.
-      emacsTest = pkgs: pkgs.emacs-nox.pkgs.withPackages (epkgs: [ epkgs.racket-mode ]);
+      # the real thing and the site's Racket is coloured by it; and nix-mode, for its Nix.
+      emacsTest = pkgs: pkgs.emacs-nox.pkgs.withPackages (epkgs: [ epkgs.nix-mode epkgs.racket-mode ]);
 
       # The site, https://avit-io.github.io/ocra/: the pages of sito/, every figure computed from
       # the data while it is built. Emacs only.
@@ -43,10 +43,13 @@
           runHook preInstall
           LISPDIR=$out/share/emacs/site-lisp
           install -d $LISPDIR
-          install -m 644 *.el *.elc ocra.eld ocra-forma.eld ocra-componenti.css $LISPDIR
+          install -m 644 *.el *.elc ocra.eld ocra-forma.eld ocra-componenti.css ocra-libro.css $LISPDIR
           runHook postInstall
         '';
       };
+
+      # A folder of Org as a site, in Ocra: `ocra.lib.libro pkgs { name; src; }`.
+      lib.libro = import ./nix/libro.nix;
 
       # pkgs.ocra: every output, written (share/ocra/...). emacsPackages.ocra: the themes.
       #   css/ocra.css  css/ocra-tailwind.css  nvim/colors/ocra.lua  tmux/ocra{,-light}.conf
@@ -150,6 +153,9 @@
           make test
           touch $out
         '';
+
+        # A book, as another repository builds it.
+        libro = self.lib.libro pkgs { name = "prova"; src = ./test/libro; };
 
         # Every output is there and not empty.
         outputs = pkgs.runCommand "ocra-test-outputs" { } ''

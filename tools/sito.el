@@ -57,7 +57,7 @@
      (esiti "Esiti") (navigazione "Navigazione") (tabelle "Tabelle")
      (etichette "Badge e chip") (dialoghi "Dialoghi"))
     ("Uscite"
-     (web "Web: CSS e Tailwind") (emacs "Emacs") (neovim "Neovim")
+     (web "Web: CSS e Tailwind") (libri "Libri e guide") (emacs "Emacs") (neovim "Neovim")
      (terminali "Terminali e tmux") (claude "Claude Code") (token "Token") (nix "Nix")))
   "(GROUP (PAGE TITLE)...): every page is sito/PAGE.org, written as PAGE.html.")
 

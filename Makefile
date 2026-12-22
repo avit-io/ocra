@@ -20,7 +20,7 @@ lisp/%.elc: lisp/%.el
 	@$(BATCH) --eval '(setq byte-compile-error-on-warn t load-prefer-newer t)' -f batch-byte-compile $<
 
 test: compile
-	$(BATCH) -l test/ocra-test.el -l test/sito-test.el -f ert-run-tests-batch-and-exit
+	$(BATCH) -l test/ocra-test.el -l test/sito-test.el -l test/libro-test.el -f ert-run-tests-batch-and-exit
 
 ocra:
 	@$(BATCH) -l ocra -f ocra-batch $(O)
