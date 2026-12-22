@@ -22,8 +22,9 @@ Il libro non ha altro da dire fuori da sé. Il nome sul capo delle pagine è il 
 - =#+nav:= :: in un capitolo, come si chiama in alto. Senza, ci si arriva dall'indice.
 
 Un disegno SVG va dentro la pagina: legge i token, e segue il tema. È largo quanto dice
-=width=, e mai più della pagina: conviene comporlo per lo stretto. Un link a un capitolo o a una
-sezione che non c'è ferma la costruzione. Lo stesso libro dà lo stesso sito, byte per byte.
+=width=, e mai più della pagina: conviene comporlo per lo stretto. Un link a ciò che il sito non
+ha ferma la costruzione: un capitolo o una sezione che non c'è, o un file accanto al libro, di cui
+si dà l'indirizzo. Lo stesso libro dà lo stesso sito, byte per byte.
 
 * Che cosa si può scrivere
 
