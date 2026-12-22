@@ -6,6 +6,7 @@
 (require 'ert)
 (require 'cl-lib)
 (require 'ocra)
+(require 'ocra-libro)
 
 (defun ocra-test--lum (h)
   (let ((ch (lambda (i)
@@ -75,13 +76,15 @@
     (should (assq (nth 1 r) (ocra-forma 'family)))))
 
 (defun ocra-test--components ()
-  (ocra-components))
+  "The stylesheets that read tokens: the components, and what a book adds."
+  (concat (ocra-components) (ocra-libro-css)))
 
 (ert-deftest ocra-components-name-no-colour-and-no-pixel ()
   "The components read tokens: a hex colour or a length in px there would escape them."
   (let ((css (replace-regexp-in-string "/\\*\\(?:.\\|\n\\)*?\\*/" "" (ocra-test--components))))
     (should-not (string-match-p "#[0-9a-fA-F]\\{3,8\\}\\b" css))
-    (should-not (string-match-p "[0-9]px" css))
+    ;; a media query cannot read var(): there, and only there, a form token is written in
+    (should-not (string-match-p "[0-9]px" (replace-regexp-in-string "^@media .*$" "" css)))
     (should-not (string-match-p "rgba?(" css))))
 
 (ert-deftest ocra-components-every-token-exists ()

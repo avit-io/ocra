@@ -1,0 +1,108 @@
+/* A book, or a guide, as ocra-libro writes it: ocra.css comes first, with the tokens and the
+   components, and here is where things go in a page of Org. It names no colour. A name in double
+   braces is a form token, written in when the site is built, because a media query cannot read
+   var(). */
+
+body { overflow-x: clip; }
+#content { max-width: var(--measure); margin: 0 auto; padding: 0 var(--space-4) var(--space-16); }
+
+/* ---- The head: ink, in both themes, and under it the pigments of the workshop ---- */
+
+#preamble { background: var(--nero); }
+#preamble nav {
+  max-width: var(--measure); margin: 0 auto; padding: var(--space-4) var(--space-4) 0;
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6);
+}
+#preamble a { font: var(--type-label); color: var(--ocra); text-decoration: none;
+              border-bottom: var(--border-2) solid transparent; }
+#preamble a:hover, #preamble a[aria-current="page"] { color: var(--ocra-pastello); border-bottom-color: var(--ocra); }
+#preamble a:focus-visible { outline-color: var(--ocra); }
+#content > header {
+  background: var(--nero); position: relative;
+  margin: 0 calc(50% - 50vw) var(--space-10); padding: var(--space-10) calc(50vw - 50%) var(--space-12);
+}
+#content > header::after {
+  content: ""; position: absolute; inset: auto 0 0; height: var(--space-2);
+  background: linear-gradient(90deg, var(--ocra) 0 40%, var(--cinabro) 0 60%, var(--syn-apply) 0 80%, var(--terraverde) 0);
+}
+h1.title { font: var(--type-display); color: var(--ocra); margin: 0; }
+.subtitle { font: var(--type-subtitle); font-weight: 400; font-style: italic; color: var(--ocra-pastello);
+            margin: var(--space-2) 0 0; }
+
+/* ---- Prose ---- */
+
+h2 { font: var(--type-headline); margin: var(--space-12) 0 var(--space-4); padding-left: var(--space-3);
+     border-left: var(--space-1) solid var(--ocra-terra); }
+h3 { font: var(--type-title); margin: var(--space-10) 0 var(--space-2); }
+h4 { font: var(--type-subtitle); margin: var(--space-8) 0 var(--space-2); }
+li { margin: var(--space-2) 0; }
+li::marker { color: var(--cinabro); }
+blockquote { margin: var(--space-6) 0; padding-left: var(--space-4); border-left: var(--border-2) solid var(--syn-apply);
+             font-style: italic; color: var(--ink-muted); }
+
+/* What is in a chapter. */
+#table-of-contents { background: var(--surface-lead); padding: var(--space-4) var(--space-6); }
+#table-of-contents h2 { display: none; }
+#table-of-contents ul { margin: 0; padding: 0; list-style: none; }
+#table-of-contents ul ul { padding-left: var(--space-4); }
+#table-of-contents #text-table-of-contents > ul { columns: 2 14em; }
+#table-of-contents li { margin: 0; break-inside: avoid; }
+#table-of-contents a { font: var(--type-label); }
+
+/* A drawing, wider than the text; on a small screen it is moved, not shrunk. */
+figure { overflow-x: auto; margin: var(--space-6) 0; }
+figure p { margin: 0; }
+figure svg { display: block; width: 100%; min-width: 46rem; }
+figure img { max-width: 100%; }
+@media (min-width: {{breakpoint-wide}}) { figure:has(svg) { margin-inline: calc((var(--measure) - 58rem) / 2); } }
+
+/* ---- Code: what one writes, and what comes back ---- */
+
+.repl, pre.example { padding: var(--space-4) var(--space-6); margin: var(--space-4) 0; overflow-x: auto; }
+.repl { border-left: var(--space-1) solid var(--syn-apply); }
+pre.example { font: var(--type-code); background: var(--surface-raised); border-left: var(--space-1) solid var(--ink-muted); }
+/* An answer is of its example, and stands right under it. */
+.repl:has(+ pre.example) { margin-bottom: 0; }
+.repl + pre.example { margin-top: 0; }
+.repl + pre.example::before { content: "⇒ "; color: var(--ink-muted); }
+
+/* ---- Tables and outcomes: Ocra's, in a page of Org ---- */
+
+.table { background: var(--surface-raised); margin: var(--space-4) 0; }
+.table td b { font-family: var(--font-display); }
+.outcome p { margin: 0; }
+.outcome p > b:first-child { font-family: var(--font-sans); }
+.outcome--error p > b:first-child { color: var(--cinabro); }
+.outcome--success p > b:first-child { color: var(--terraverde); }
+.outcome--warning p > b:first-child { color: var(--syn-special); }
+/* A table of what can go wrong: the message is the key. */
+.table--error td:first-child { border-left: var(--space-1) solid var(--cinabro); }
+.table--error td:first-child code { white-space: normal; color: var(--cinabro); background: none; padding: 0; }
+/* Many words in many columns: wider than the text, and on a phone each row is a card. */
+@media (min-width: {{breakpoint-wide}}) {
+  .table--wide { margin-inline: calc((var(--measure) - 54rem) / 2); }
+}
+@media (max-width: {{breakpoint-small}}) {
+  .table:not(.table--wide) { display: block; overflow-x: auto; }
+  .table--wide, .table--wide tbody, .table--wide tr, .table--wide td { display: block; }
+  .table--wide thead { display: none; }
+  .table--wide tr { background: var(--surface-raised); margin-bottom: var(--space-4); padding: var(--space-2) 0;
+                    border-left: var(--space-1) solid var(--ink-muted); }
+  .table--wide.table--error tr { border-left-color: var(--cinabro); }
+  .table--wide td, .table--wide td:first-child { border: 0; padding: var(--space-1) var(--space-3); }
+}
+
+/* ---- Cards: ways on, side by side. The last paragraph is a link: it is pressed ---- */
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: var(--space-4); margin: var(--space-6) 0; }
+.cards .card { border-top: var(--space-2) solid var(--ink); max-width: none; gap: var(--space-3); }
+.cards .card--apply { border-top-color: var(--syn-apply); }
+.cards .card--value { border-top-color: var(--terraverde); }
+.cards .card p { margin: 0; }
+.cards .card p:first-child { font: var(--type-title); }
+.cards .card p:last-child { margin-top: auto; }
+.cards .card p:last-child a {
+  display: inline-block; font: var(--type-label); text-decoration: none; padding: var(--space-2) var(--space-4);
+  background: var(--primary); color: var(--on-primary); border-radius: var(--radius-paren);
+}
+.cards .card p:last-child a:hover { background: var(--focus); }

@@ -1,0 +1,22 @@
+#+title: Il libro di prova
+#+subtitle: Tre capitoli, e un disegno
+#+repository: https://example.org/prova
+
+Un libro fatto per le prove. Comincia dal [[file:01-primo.org][primo]].
+
+* Il disegno
+
+[[file:segno.svg]]
+
+* Le schede
+
+#+begin_cards
+#+attr_html: :class card--apply
+#+begin_card
+*Il primo*
+
+Che cosa c'è.
+
+[[file:01-primo.org][Leggilo]]
+#+end_card
+#+end_cards

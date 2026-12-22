@@ -31,7 +31,7 @@
 (require 'ocra)
 (require 'ocra-theme)
 (require 'ocra-lisp)
-(require 'ucs-normalize)
+(require 'ocra-html)
 
 (defconst ocra-sito-root
   (expand-file-name "../" (file-name-directory (or load-file-name buffer-file-name)))
@@ -57,7 +57,7 @@
      (esiti "Esiti") (navigazione "Navigazione") (tabelle "Tabelle")
      (etichette "Badge e chip") (dialoghi "Dialoghi"))
     ("Uscite"
-     (web "Web: CSS e Tailwind") (emacs "Emacs") (neovim "Neovim")
+     (web "Web: CSS e Tailwind") (libri "Libri e guide") (emacs "Emacs") (neovim "Neovim")
      (terminali "Terminali e tmux") (claude "Claude Code") (token "Token") (nix "Nix")))
   "(GROUP (PAGE TITLE)...): every page is sito/PAGE.org, written as PAGE.html.")
 
@@ -68,19 +68,13 @@
 
 ;;;; HTML from lists
 
-(defun ocra-sito-esc (s)
-  "S with the characters that HTML reads escaped."
-  (replace-regexp-in-string
-   "[&<>\"]" (lambda (m) (pcase m ("&" "&amp;") ("<" "&lt;") (">" "&gt;") (_ "&quot;")))
-   (format "%s" s) t t))
-
 (defun ocra-sito-h (node)
   "NODE as HTML text.
 A string is text, escaped; (raw STRING) is HTML as it is; (TAG ATTRS
 CHILD...) is an element, ATTRS a plist (:class \"x\" :data-theme \"dark\");
 nil is nothing, and a list of nodes is each of them."
   (cond ((null node) "")
-        ((stringp node) (ocra-sito-esc node))
+        ((stringp node) (ocra-html-esc node))
         ((numberp node) (number-to-string node))
         ((eq (car-safe node) 'raw) (cadr node))
         ((and (consp node) (symbolp (car node)))
@@ -93,74 +87,12 @@ nil is nothing, and a list of nodes is each of them."
                      (while attrs
                        (let ((k (substring (symbol-name (pop attrs)) 1)) (v (pop attrs)))
                          (when v
-                           (push (if (eq v t) (concat " " k) (format " %s=\"%s\"" k (ocra-sito-esc v))) out))))
+                           (push (if (eq v t) (concat " " k) (format " %s=\"%s\"" k (ocra-html-esc v))) out))))
                      (apply #'concat (nreverse out)))
                    (if (and void (null kids)) (if (member tag '("path" "rect" "circle" "line")) "/>" ">")
                      (concat ">" (mapconcat #'ocra-sito-h kids "") "</" tag ">")))))
         ((listp node) (mapconcat #'ocra-sito-h node ""))
         (t (error "Not HTML: %S" node))))
-
-;;;; Code, coloured by Emacs with Ocra's table of faces
-
-(defconst ocra-sito-modes
-  '(("emacs-lisp" emacs-lisp-mode t) ("elisp" emacs-lisp-mode t) ("lisp-data" lisp-data-mode t)
-    ("racket" racket-mode t) ("scheme" scheme-mode t)
-    ("css" css-mode nil) ("html" mhtml-mode nil) ("sh" sh-mode nil) ("shell" sh-mode nil)
-    ("js" js-mode nil) ("json" js-json-mode nil) ("toml" conf-toml-mode nil))
-  "Language of a block → (MODE LISP-ROLES?).  Others are shown as ink.
-racket-mode is not in Emacs: the site's build has it (flake.nix); without
-it, a Racket block is shown as ink.")
-
-(require 'racket-mode nil t)
-
-(defun ocra-sito--face-row (face)
-  "The row of `ocra-theme-faces' that colours FACE, following :inherit."
-  (let ((seen nil) (row nil))
-    (while (and face (not row) (not (memq face seen)))
-      (push face seen)
-      (setq row (assq face ocra-theme-faces))
-      (unless row
-        (let ((inherit (and (facep face) (face-attribute face :inherit nil nil))))
-          (setq face (if (and inherit (not (eq inherit 'unspecified)))
-                         (if (listp inherit) (car inherit) inherit)
-                       nil)))))
-    row))
-
-(defun ocra-sito--style (faces)
-  "The inline style of FACES (a face or a list), from Ocra's table, or nil."
-  (let ((row (seq-some #'ocra-sito--face-row (ensure-list faces))))
-    (when row
-      (pcase-let ((`(,_ ,text ,_ . ,styles) row))
-        (let ((parts (delq nil (list (and text (symbolp text) (not (eq text 'ink))
-                                          (format "color:var(--%s)" text))
-                                     (and (memq 'bold styles) "font-weight:700")
-                                     (and (memq 'italic styles) "font-style:italic")))))
-          (and parts (string-join parts ";")))))))
-
-(defun ocra-sito-fontify (code lang)
-  "CODE in LANG as HTML: spans styled by the faces Emacs gives it."
-  (let ((mode (assoc lang ocra-sito-modes)))
-    (if (not (and mode (fboundp (nth 1 mode))))
-        (ocra-sito-esc code)
-      (with-temp-buffer
-        (insert code)
-        (let ((inhibit-message t))
-          (delay-mode-hooks (funcall (nth 1 mode)))
-          (when (nth 2 mode) (ocra-lisp-mode 1))
-          (font-lock-ensure))
-        (let ((p (point-min)) (out nil))
-          (while (< p (point-max))
-            (let* ((n (next-single-property-change p 'face nil (point-max)))
-                   (text (ocra-sito-esc (buffer-substring-no-properties p n)))
-                   (style (ocra-sito--style (get-text-property p 'face))))
-              (push (if style (format "<span style=\"%s\">%s</span>" style text) text) out)
-              (setq p n)))
-          (apply #'concat (nreverse out)))))))
-
-(defun ocra-sito-code (code lang)
-  "A block of CODE in LANG, as the site shows code."
-  (format "<pre class=\"repl\" data-lang=\"%s\"><code>%s</code></pre>"
-          (ocra-sito-esc lang) (ocra-sito-fontify (string-trim-right code) lang)))
 
 ;;;; Specimens: live in both themes, then their code
 
@@ -182,7 +114,7 @@ it, a Racket block is shown as ink.")
                              '(light dark)))
               (details (:class "specimen__code")
                        (summary () "HTML")
-                       (raw ,(ocra-sito-code (replace-regexp-in-string "{{id}}" "nome" (string-trim html) t t)
+                       (raw ,(ocra-html-code (replace-regexp-in-string "{{id}}" "nome" (string-trim html) t t)
                                              "html")))))))
 
 ;;;; What a page shows, computed: #+OCRA: NAME ARGS
@@ -606,7 +538,7 @@ it, a Racket block is shown as ink.")
   (let* ((text (ocra-output what))
          (all (split-string text "\n"))
          (shown (seq-take all (or lines 12))))
-    `(raw ,(ocra-sito-code (concat (string-join shown "\n")
+    `(raw ,(ocra-html-code (concat (string-join shown "\n")
                                    (if (> (length all) (length shown))
                                        (format "\n… (%d righe in tutto)" (length all)) ""))
                            (or lang "text")))))
@@ -650,7 +582,7 @@ The values on the site are the ones the code gives, not copies."
   `(pre (:class "repl" :data-lang "emacs-lisp")
         (code ()
               ,@(mapcar (lambda (form)
-                          `((raw ,(ocra-sito-fontify (let ((print-quoted t)) (prin1-to-string form)) "emacs-lisp"))
+                          `((raw ,(ocra-html-fontify (let ((print-quoted t)) (prin1-to-string form)) "emacs-lisp"))
                             (span (:class "val") ,(let ((print-quoted t) (print-length 6))
                                                     (prin1-to-string (eval form t))))))
                         forms))))
@@ -672,26 +604,13 @@ The values on the site are the ones the code gives, not copies."
     (org-html-export-block block contents info)))
 
 (defun ocra-sito--src-block (block _contents _info)
-  (ocra-sito-code (org-element-property :value block)
+  (ocra-html-code (org-element-property :value block)
                   (or (org-element-property :language block) "text")))
 
 (org-export-define-derived-backend 'ocra-sito 'html
   :translate-alist '((keyword . ocra-sito--keyword)
                      (export-block . ocra-sito--export-block)
                      (src-block . ocra-sito--src-block)))
-
-(defun ocra-sito--slug (s)
-  "S as an id: lower case, letters and digits, dashes between."
-  (let ((s (downcase (ucs-normalize-NFD-string s))))
-    (string-trim (replace-regexp-in-string "[^a-z0-9]+" "-" (replace-regexp-in-string "[^[:ascii:]]" "" s))
-                 "-+" "-+")))
-
-(defun ocra-sito--ids ()
-  "Give every headline of this buffer an id from its title, so that links stay."
-  (org-map-entries
-   (lambda ()
-     (unless (org-entry-get nil "CUSTOM_ID")
-       (org-entry-put nil "CUSTOM_ID" (ocra-sito--slug (org-get-heading t t t t)))))))
 
 (defun ocra-sito--body (file)
   "The page FILE as HTML: its body, and its subtitle."
@@ -703,7 +622,7 @@ The values on the site are the ones the code gives, not copies."
           (org-html-prefer-user-labels t)
           (org-html-toplevel-hlevel 2))
       (delay-mode-hooks (org-mode))
-      (ocra-sito--ids)
+      (ocra-html-ids)
       (let ((subtitle (cadr (assoc "SUBTITLE" (org-collect-keywords '("SUBTITLE"))))))
         ;; Org writes a bare <table> in html5: Ocra's tables are .table
         (list (replace-regexp-in-string
@@ -752,18 +671,6 @@ var d=document.querySelector('details.rail-box'),m=window.matchMedia('(min-width
 function fit(){if(d)d.open=m.matches;}fit();m.addEventListener('change',fit);})();"
   "The theme button: as the system, Ocra, Ocra Scura, kept in the browser; and the rail.")
 
-(defun ocra-sito--form-value (name)
-  "The css value of the form token NAME, wherever it is in `ocra-forma'."
-  (seq-some (lambda (kind) (cadr (assq name (cdr kind)))) ocra-forma))
-
-(defun ocra-sito--fill (text)
-  "TEXT with {{name}} replaced by the form token NAME: media queries cannot read var()."
-  (replace-regexp-in-string
-   "{{\\([a-z0-9-]+\\)}}"
-   (lambda (m) (let ((v (ocra-sito--form-value (intern (match-string 1 m)))))
-                 (or v (error "No form token %s" (match-string 1 m)))))
-   text t t))
-
 (defun ocra-sito--page (page title group body subtitle)
   (concat
    "<!DOCTYPE html>\n"
@@ -808,7 +715,7 @@ function fit(){if(d)d.open=m.matches;}fit();m.addEventListener('change',fit);})(
                                        " mentre il sito si costruisce. "
                                        (a (:href ,(format "%s/blob/main/sito/%s.org" ocra-sito-repo page)) "Il testo di questa pagina")
                                        "."))))
-                 (script () (raw ,(ocra-sito--fill ocra-sito-script))))))
+                 (script () (raw ,(ocra-html-fill ocra-sito-script))))))
    "\n"))
 
 (defun ocra-sito-build ()
@@ -826,7 +733,7 @@ function fit(){if(d)d.open=m.matches;}fit();m.addEventListener('change',fit);})(
   (let ((coding-system-for-write 'utf-8-unix))
     (with-temp-file (expand-file-name "ocra.css" ocra-sito-dest) (insert (ocra-css)))
     (with-temp-file (expand-file-name "sito.css" ocra-sito-dest)
-      (insert (ocra-sito--fill (with-temp-buffer
+      (insert (ocra-html-fill (with-temp-buffer
                                  (insert-file-contents (expand-file-name "sito/sito.css" ocra-sito-root))
                                  (buffer-string)))))
     (with-temp-file (expand-file-name "segno.svg" ocra-sito-dest)
