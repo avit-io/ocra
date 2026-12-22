@@ -2,7 +2,7 @@
 
 ;;; Commentary:
 ;; What a page in Ocra is made of, whoever writes the page: text with its
-;; characters escaped, code coloured by Emacs with Ocra's table of faces,
+; characters escaped, code coloured by Emacs with Ocra's table of faces,
 ;; and a stylesheet whose media queries have the form tokens written in.
 ;; The site of Ocra (tools/sito.el) is written with it.
 
@@ -10,6 +10,8 @@
 
 (require 'seq)
 (require 'subr-x)
+(require 'ucs-normalize)
+(require 'org)
 (require 'ocra)
 (require 'ocra-theme)
 (require 'ocra-lisp)
@@ -83,6 +85,21 @@ it, a Racket block is shown as ink.")
   "A block of CODE in LANG, as the site shows code."
   (format "<pre class=\"repl\" data-lang=\"%s\"><code>%s</code></pre>"
           (ocra-html-esc lang) (ocra-html-fontify (string-trim-right code) lang)))
+
+;;;; Places in a page
+
+(defun ocra-html--slug (s)
+  "S as an id: lower case, letters and digits, dashes between."
+  (let ((s (downcase (ucs-normalize-NFD-string s))))
+    (string-trim (replace-regexp-in-string "[^a-z0-9]+" "-" (replace-regexp-in-string "[^[:ascii:]]" "" s))
+                 "-+" "-+")))
+
+(defun ocra-html-ids ()
+  "Give every headline of this buffer an id from its title, so that links stay."
+  (org-map-entries
+   (lambda ()
+     (unless (org-entry-get nil "CUSTOM_ID")
+       (org-entry-put nil "CUSTOM_ID" (ocra-html--slug (org-get-heading t t t t)))))))
 
 ;;;; Stylesheets
 

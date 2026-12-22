@@ -32,7 +32,6 @@
 (require 'ocra-theme)
 (require 'ocra-lisp)
 (require 'ocra-html)
-(require 'ucs-normalize)
 
 (defconst ocra-sito-root
   (expand-file-name "../" (file-name-directory (or load-file-name buffer-file-name)))
@@ -613,19 +612,6 @@ The values on the site are the ones the code gives, not copies."
                      (export-block . ocra-sito--export-block)
                      (src-block . ocra-sito--src-block)))
 
-(defun ocra-sito--slug (s)
-  "S as an id: lower case, letters and digits, dashes between."
-  (let ((s (downcase (ucs-normalize-NFD-string s))))
-    (string-trim (replace-regexp-in-string "[^a-z0-9]+" "-" (replace-regexp-in-string "[^[:ascii:]]" "" s))
-                 "-+" "-+")))
-
-(defun ocra-sito--ids ()
-  "Give every headline of this buffer an id from its title, so that links stay."
-  (org-map-entries
-   (lambda ()
-     (unless (org-entry-get nil "CUSTOM_ID")
-       (org-entry-put nil "CUSTOM_ID" (ocra-sito--slug (org-get-heading t t t t)))))))
-
 (defun ocra-sito--body (file)
   "The page FILE as HTML: its body, and its subtitle."
   (with-temp-buffer
@@ -636,7 +622,7 @@ The values on the site are the ones the code gives, not copies."
           (org-html-prefer-user-labels t)
           (org-html-toplevel-hlevel 2))
       (delay-mode-hooks (org-mode))
-      (ocra-sito--ids)
+      (ocra-html-ids)
       (let ((subtitle (cadr (assoc "SUBTITLE" (org-collect-keywords '("SUBTITLE"))))))
         ;; Org writes a bare <table> in html5: Ocra's tables are .table
         (list (replace-regexp-in-string
