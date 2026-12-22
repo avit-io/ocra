@@ -49,12 +49,10 @@ blockquote { margin: var(--space-6) 0; padding-left: var(--space-4); border-left
 #table-of-contents li { margin: 0; break-inside: avoid; }
 #table-of-contents a { font: var(--type-label); }
 
-/* A drawing, wider than the text; on a small screen it is moved, not shrunk. */
-figure { overflow-x: auto; margin: var(--space-6) 0; }
+/* A drawing is as wide as it says, and never more than the page. */
+figure { margin: var(--space-6) 0; }
 figure p { margin: 0; }
-figure svg { display: block; width: 100%; min-width: 46rem; }
-figure img { max-width: 100%; }
-@media (min-width: {{breakpoint-wide}}) { figure:has(svg) { margin-inline: calc((var(--measure) - 58rem) / 2); } }
+figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 
 /* ---- Code: what one writes, and what comes back ---- */
 
@@ -65,6 +63,13 @@ pre.example { font: var(--type-code); background: var(--surface-raised); border-
 .repl:has(+ pre.example) { margin-bottom: 0; }
 .repl + pre.example { margin-top: 0; }
 .repl + pre.example::before { content: "⇒ "; color: var(--ink-muted); }
+
+/* A name is kept whole where there is room; where there is not it breaks, and a table scrolls:
+   nothing widens the page. */
+@media (max-width: {{breakpoint-wide}}) {
+  :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
+  .table:not(.table--wide) { display: block; overflow-x: auto; }
+}
 
 /* ---- Tables and outcomes: Ocra's, in a page of Org ---- */
 
@@ -83,7 +88,6 @@ pre.example { font: var(--type-code); background: var(--surface-raised); border-
   .table--wide { margin-inline: calc((var(--measure) - 54rem) / 2); }
 }
 @media (max-width: {{breakpoint-small}}) {
-  .table:not(.table--wide) { display: block; overflow-x: auto; }
   .table--wide, .table--wide tbody, .table--wide tr, .table--wide td { display: block; }
   .table--wide thead { display: none; }
   .table--wide tr { background: var(--surface-raised); margin-bottom: var(--space-4); padding: var(--space-2) 0;
