@@ -21,7 +21,8 @@ Il libro non ha altro da dire fuori da sé. Il nome sul capo delle pagine è il 
 - =#+repository:= :: in =README.org=, l'indirizzo del repository: un link in alto, in ogni pagina.
 - =#+nav:= :: in un capitolo, come si chiama in alto. Senza, ci si arriva dall'indice.
 
-Un disegno SVG va dentro la pagina: legge i token, e segue il tema. Un link a un capitolo o a una
+Un disegno SVG va dentro la pagina: legge i token, e segue il tema. È largo quanto dice
+=width=, e mai più della pagina: conviene comporlo per lo stretto. Un link a un capitolo o a una
 sezione che non c'è ferma la costruzione. Lo stesso libro dà lo stesso sito, byte per byte.
 
 * Che cosa si può scrivere
